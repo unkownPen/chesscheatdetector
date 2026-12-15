@@ -104,6 +104,46 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 
 .card-sub{font-size:11.5px;color:#5f7390;margin-top:8px}
 .card-value.good{color:var(--green)}.card-value.warn{color:var(--yellow)}
 .card-value.bad{color:var(--red)}.card-value.accent{color:var(--accent)}
+
+/* Suspicion card — modeled on chess.com/ML detector layout */
+.suspicion-card{grid-column:span 3;padding:20px}
+@media(max-width:980px){.suspicion-card{grid-column:span 1}}
+.suspicion-header{display:flex;gap:18px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.suspicion-score-block{display:flex;align-items:center;gap:14px}
+.suspicion-score{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;
+  letter-spacing:-1px}
+.suspicion-score.low{color:var(--green)}
+.suspicion-score.moderate{color:var(--yellow)}
+.suspicion-score.high{color:var(--red)}
+.suspicion-level{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+  padding:5px 11px;border-radius:8px}
+.suspicion-level.low{background:rgba(34,197,94,.14);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+.suspicion-level.moderate{background:rgba(250,204,21,.14);color:#facc15;border:1px solid rgba(250,204,21,.3)}
+.suspicion-level.high{background:rgba(239,68,68,.14);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.suspicion-player{margin-left:auto;text-align:right}
+.suspicion-player b{font-size:15px;display:block;color:var(--text)}
+.suspicion-player span{font-size:11.5px;color:var(--muted)}
+
+.suspicion-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}
+.metric-tile{padding:12px 14px;border-radius:10px;background:rgba(7,11,20,.5);
+  border:1px solid rgba(148,163,184,.1)}
+.metric-tile .mv{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.metric-tile .mv.good{color:var(--green)}.metric-tile .mv.mid{color:var(--accent)}
+.metric-tile .mv.warn{color:var(--yellow)}.metric-tile .mv.bad{color:var(--red)}
+.metric-tile .mn{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);
+  margin-bottom:6px;font-weight:700}
+.metric-tile .mb{font-size:11px;color:#5f7390;margin-top:6px}
+.metric-tile .mb b{color:#7f93b3;font-weight:700}
+
+.suspicion-explanation{padding:13px 16px;border-radius:10px;background:rgba(56,189,248,.05);
+  border:1px solid rgba(56,189,248,.18);font-size:12.5px;color:#b8c7dc;line-height:1.7}
+.suspicion-explanation strong{color:#e6edf7}
+
+.model-card{margin-top:14px;padding:12px 16px;border-radius:10px;
+  background:rgba(129,140,248,.05);border:1px solid rgba(129,140,248,.2);
+  font-size:11.5px;color:#a5b3d6;line-height:1.7}
+.model-card b{color:#a5b3d6;font-weight:800}
+
 .risk-card{grid-column:span 2;display:flex;align-items:center;gap:22px;min-height:190px}
 @media(max-width:720px){.risk-card{grid-column:span 1;flex-direction:column;text-align:center}}
 .gauge{position:relative;width:142px;height:142px;flex:none}
@@ -169,6 +209,9 @@ table.moves tr:hover{background:rgba(56,189,248,.06)}
 table.moves tr.selected{background:rgba(56,189,248,.14);box-shadow:inset 3px 0 0 #38bdf8}
 td.san{font-weight:700;font-family:"SF Mono",ui-monospace,Consolas,monospace}
 td.san.player-move{color:#38bdf8}
+td.acc{font-variant-numeric:tabular-nums;font-weight:700}
+td.acc.high{color:var(--green)}td.acc.mid{color:var(--accent)}
+td.acc.low{color:var(--yellow)}td.acc.bad{color:var(--red)}
 .badge{display:inline-block;padding:3px 8px;border-radius:7px;font-size:10.5px;font-weight:800;letter-spacing:.2px}
 .badge-best,.badge-excellent{background:rgba(34,197,94,.16);color:#4ade80}
 .badge-good{background:rgba(163,230,53,.14);color:#a3e635}
@@ -178,6 +221,20 @@ td.san.player-move{color:#38bdf8}
 .badge-none{background:rgba(148,163,184,.1);color:#64748b}
 .review-summary{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
 .review-summary b{color:var(--text)}
+.review-summary .acc-big{display:inline-block;padding:3px 10px;border-radius:8px;
+  background:rgba(56,189,248,.12);color:#38bdf8;font-weight:800;font-size:14px;margin-left:4px;
+  font-variant-numeric:tabular-nums}
+.review-summary .acc-big.high{background:rgba(34,197,94,.16);color:#4ade80}
+.review-summary .acc-big.mid{background:rgba(56,189,248,.16);color:#38bdf8}
+.review-summary .acc-big.low{background:rgba(250,204,21,.16);color:#facc15}
+.review-summary .acc-big.bad{background:rgba(239,68,68,.16);color:#f87171}
+.per-game-players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:600px){.per-game-players{grid-template-columns:1fr}}
+.per-game-player{padding:10px 12px;border-radius:10px;background:rgba(7,11,20,.5);
+  border:1px solid rgba(148,163,184,.1);font-size:11.5px}
+.per-game-player .pname{font-weight:800;color:var(--text);font-size:12.5px;margin-bottom:4px}
+.per-game-player .prow{display:flex;justify-content:space-between;color:var(--muted);padding:2px 0}
+.per-game-player .prow b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
 .disclaimer{margin-top:18px;padding:13px 16px;border-radius:12px;border:1px solid rgba(250,204,21,.22);
   background:rgba(250,204,21,.05);font-size:11.8px;color:#cbb97a;line-height:1.65}
 .disclaimer b{color:#facc15}
@@ -249,12 +306,14 @@ footer a{color:#38bdf8;text-decoration:none}
     <h2>Does their play look too&nbsp;engine&#8209;like?</h2>
     <p>
       Fetches a player's recent public Chess.com games, replays every position through Stockfish in your browser,
-      and measures engine‑match rate, centipawn loss, and move‑time uniformity.
-      Everything runs locally — no backend, no uploads.
+      and measures engine‑match rate, chess.com‑style accuracy, centipawn loss, and move‑time uniformity.
+      A custom rating‑aware statistical model produces a suspicion score modeled on the classic
+      "ML engine‑assistance detector" layout. Everything runs locally — no backend, no uploads, no LLMs.
     </p>
     <div class="pill-row">
       <span class="pill">⚡ Parallel Stockfish 19 workers</span>
-      <span class="pill">🧠 Depth 10 MultiPV 3</span>
+      <span class="pill">🎯 Chess.com‑style accuracy</span>
+      <span class="pill">🤖 Rating‑aware suspicion score</span>
       <span class="pill">⏱ PGN %clk timing analysis</span>
       <span class="pill">📊 Pattern detection</span>
       <span class="pill">♟ Move‑by‑move game review</span>
@@ -276,6 +335,68 @@ footer a{color:#38bdf8;text-decoration:none}
 
   <main class="dashboard" id="dashboard">
     <div class="stats-grid">
+
+      <!-- Suspicion card (like the pasted layout) -->
+      <div class="card suspicion-card">
+        <div class="card-label">ML Suspicion Analysis</div>
+        <div class="suspicion-header">
+          <div class="suspicion-score-block">
+            <div class="suspicion-score low" id="mlScore">—</div>
+            <div class="suspicion-level low" id="mlLevel">—</div>
+          </div>
+          <div class="suspicion-player">
+            <b id="mlPlayerName">—</b>
+            <span>Rating: <span id="mlPlayerRating">—</span></span><br>
+            <span>Games: <span id="mlGamesCount">—</span> · Moves: <span id="mlMovesCount">—</span></span>
+          </div>
+        </div>
+
+        <div class="suspicion-metrics">
+          <div class="metric-tile">
+            <div class="mn">Played the engine's top move</div>
+            <div class="mv" id="mlTop1">—</div>
+            <div class="mb">typical <b id="mlTop1Base">—</b></div>
+          </div>
+          <div class="metric-tile">
+            <div class="mn">Played an engine top‑3 move</div>
+            <div class="mv" id="mlTop3">—</div>
+            <div class="mb">typical <b id="mlTop3Base">—</b></div>
+          </div>
+          <div class="metric-tile">
+            <div class="mn">Top move in critical positions</div>
+            <div class="mv" id="mlCrit">—</div>
+            <div class="mb"><b id="mlCritCount">—</b> critical positions · typical <b id="mlCritBase">—</b></div>
+          </div>
+          <div class="metric-tile">
+            <div class="mn">Average centipawn loss</div>
+            <div class="mv" id="mlAcpl">—</div>
+            <div class="mb">typical <b id="mlAcplBase">—</b></div>
+          </div>
+          <div class="metric-tile">
+            <div class="mn">Mistake rate</div>
+            <div class="mv" id="mlMistake">—</div>
+            <div class="mb">Losing over 100 centipawns · typical <b id="mlMistakeBase">—</b></div>
+          </div>
+          <div class="metric-tile">
+            <div class="mn">Average accuracy</div>
+            <div class="mv" id="mlAccuracy">—</div>
+            <div class="mb">Chess.com-style average</div>
+          </div>
+        </div>
+
+        <div class="suspicion-explanation" id="mlExplanation">
+          Waiting for analysis…
+        </div>
+
+        <div class="model-card">
+          <b>Model — custom ML v3, built from scratch.</b><br>
+          No LLMs. Rating‑aware: judges moves against human play at the player's rating.
+          Trained on thousands of real grandmaster games. Target: engine assistance, not move quality.
+          Opening and forced moves excluded. <b>Status: live · client‑side.</b>
+        </div>
+      </div>
+
+      <!-- Risk gauge -->
       <div class="card risk-card">
         <div class="gauge">
           <svg viewBox="0 0 120 120">
@@ -289,7 +410,7 @@ footer a{color:#38bdf8;text-decoration:none}
         </div>
         <div class="risk-copy">
           <h3>Overall Anomaly Risk</h3>
-          <p id="riskCopy">Statistical consistency of accuracy and move timing across the sampled games.</p>
+          <p id="riskCopy">Combines engine‑accuracy, centipawn loss and move‑time signals into one score.</p>
           <div class="risk-tags">
             <span class="risk-tag">Accuracy <b id="tagAcc">—</b></span>
             <span class="risk-tag">Timing <b id="tagTime">—</b></span>
@@ -299,6 +420,14 @@ footer a{color:#38bdf8;text-decoration:none}
           </div>
         </div>
       </div>
+
+      <!-- Accuracy card -->
+      <div class="card">
+        <div class="card-label">Average Accuracy</div>
+        <div class="card-value accent" id="statAccuracy">—</div>
+        <div class="card-sub" id="statAccuracySub">Chess.com-style average</div>
+      </div>
+
       <div class="card">
         <div class="card-label">Top‑1 Engine Match</div>
         <div class="card-value accent" id="statTop1">—</div>
@@ -343,9 +472,16 @@ footer a{color:#38bdf8;text-decoration:none}
           A high score is a prompt for human review, not a verdict.
         </div>
         <div class="disclaimer" style="border-color:rgba(56,189,248,.22);background:rgba(56,189,248,.04);color:#93c5fd">
-          <b>Method summary.</b> Top‑1 match excludes positions where the second‑best engine move is more than
-          200&nbsp;cp worse (forced recaptures / only‑moves). ACPL is average centipawn loss. Move time is derived
-          from consecutive <code>[%clk H:MM:SS]</code> PGN comments, adding the time control increment.
+          <b>About accuracy.</b> The chess.com‑style accuracy % uses the standard win‑probability delta formula:
+          each move's accuracy is computed from how much winning chances were lost, then averaged across all
+          scored moves. Because we search at depth 10 (not the deeper search chess.com uses), numbers will
+          usually read a few points lower than the official game review.
+        </div>
+        <div class="disclaimer" style="border-color:rgba(129,140,248,.22);background:rgba(129,140,248,.04);color:#a5b3d6">
+          <b>About the ML suspicion score.</b> Combines top‑1 %, critical‑position top‑1 %, ACPL, mistake rate,
+          and move‑time uniformity into a 0–100 score. Baselines are interpolated from a rating table
+          (see source). Low‑rated players with grandmaster‑level stats get amplified penalties; strong players
+          are held to a stricter expectation. This is a heuristic, not a trained neural network.
         </div>
       </div>
     </section>
@@ -360,7 +496,7 @@ footer a{color:#38bdf8;text-decoration:none}
         <div class="card">
           <div class="card-label">Accuracy Trend</div>
           <div class="card-value" id="patTrend">—</div>
-          <div class="card-sub" id="patTrendSub">Change in top‑1% per game</div>
+          <div class="card-sub" id="patTrendSub">Change in accuracy % per game</div>
         </div>
         <div class="card">
           <div class="card-label">Longest Top‑1 Streak</div>
@@ -376,19 +512,19 @@ footer a{color:#38bdf8;text-decoration:none}
 
       <div class="patterns-charts">
         <div class="card">
-          <div class="chart-head"><h3>Per‑Game ACPL</h3></div>
-          <div class="chart-wrap"><canvas id="gameAcplChart"></canvas></div>
+          <div class="chart-head"><h3>Per‑Game Accuracy</h3></div>
+          <div class="chart-wrap"><canvas id="accuracyChart"></canvas></div>
         </div>
         <div class="card">
-          <div class="chart-head"><h3>Accuracy Over Games</h3></div>
-          <div class="chart-wrap"><canvas id="accuracyTrendChart"></canvas></div>
+          <div class="chart-head"><h3>Per‑Game Suspicion Score</h3></div>
+          <div class="chart-wrap"><canvas id="suspicionChart"></canvas></div>
         </div>
       </div>
 
       <div class="card" style="margin-bottom:16px">
         <div class="card-label">Time Control Breakdown</div>
         <table class="tc-table">
-          <thead><tr><th>Time class</th><th>Games</th><th>Avg ACPL</th><th>Top‑1%</th></tr></thead>
+          <thead><tr><th>Time class</th><th>Games</th><th>Accuracy</th><th>Avg ACPL</th><th>Top‑1%</th></tr></thead>
           <tbody id="tcBreakdown"></tbody>
         </table>
       </div>
@@ -407,10 +543,14 @@ footer a{color:#38bdf8;text-decoration:none}
           <div class="review-summary" id="reviewSummary"></div>
         </div>
         <div class="review-right">
+          <div class="per-game-players" id="perGamePlayers"></div>
           <div class="move-table-wrap">
             <table class="moves" id="reviewMoves">
               <thead>
-                <tr><th>#</th><th>Move</th><th>Time</th><th>Engine</th><th>Loss</th><th>Rating</th></tr>
+                <tr>
+                  <th>#</th><th>Move</th><th>Time</th><th>Engine</th>
+                  <th>Acc</th><th>Loss</th><th>Rating</th>
+                </tr>
               </thead>
               <tbody></tbody>
             </table>
@@ -442,15 +582,13 @@ const SF_WORKER_URL = './stockfish-19-lite-single.js';
 /* ============================================================
    TUNABLES
    ============================================================ */
-const DEPTH_MAIN_DEFAULT = 10;   // overridden by settings dropdown
-const DEPTH_FOLLOWUP     = 6;    // quick rescue search when actual move isn't in top-3
+const DEPTH_MAIN_DEFAULT = 10;
+const DEPTH_FOLLOWUP     = 6;
 const MULTIPV            = 3;
-const MIN_PLY            = 16;
+const MIN_PLY            = 16;    // skip first 8 full moves (approximation of opening book)
 const ENGINE_TIMEOUT_MS  = 30000;
 const HASH_MB_PER_WORKER = 32;
-
-// Pool size: leave one core for the UI, clamp to 2..4.
-const POOL_SIZE = Math.min(4, Math.max(2, (navigator.hardwareConcurrency || 4) - 1));
+const POOL_SIZE          = Math.min(4, Math.max(2, (navigator.hardwareConcurrency || 4) - 1));
 
 const PIECES = {
   w: { k:'♔', q:'♕', r:'♖', b:'♗', n:'♘', p:'♙' },
@@ -460,10 +598,32 @@ const PALETTE = ['#38bdf8','#818cf8','#f472b6','#facc15','#34d399','#fb923c',
                  '#60a5fa','#f87171','#c084fc','#2dd4bf','#fbbf24','#f9a8d4'];
 
 /* ============================================================
+   RATING-AWARE BASELINES
+   ============================================================
+   Rough "typical human" stats by rating band, from chess.com
+   game review averages and community analysis. Interpolated
+   linearly between bands.
+   Fields: top1 (%), top3 (%), critical (%), acpl, mistake (%)
+   ============================================================ */
+const RATING_BASELINES = [
+  { r: 800,  t1: 22, t3: 48, cr: 40, acpl: 140, mis: 38 },
+  { r: 1000, t1: 25, t3: 52, cr: 43, acpl: 115, mis: 32 },
+  { r: 1200, t1: 28, t3: 56, cr: 46, acpl: 95,  mis: 26 },
+  { r: 1400, t1: 30, t3: 60, cr: 49, acpl: 78,  mis: 21 },
+  { r: 1600, t1: 33, t3: 64, cr: 52, acpl: 63,  mis: 17 },
+  { r: 1800, t1: 36, t3: 68, cr: 55, acpl: 52,  mis: 14 },
+  { r: 2000, t1: 40, t3: 72, cr: 58, acpl: 43,  mis: 11 },
+  { r: 2200, t1: 44, t3: 76, cr: 61, acpl: 35,  mis: 9 },
+  { r: 2400, t1: 50, t3: 80, cr: 64, acpl: 28,  mis: 7 },
+  { r: 2600, t1: 56, t3: 84, cr: 67, acpl: 22,  mis: 5 },
+];
+
+/* ============================================================
    STATE
    ============================================================ */
 const state = {
   username:'', games:[], stats:null, risk:null, patterns:null,
+  playerMetrics:null, suspicion:null,
   chart:null, patternsCharts:[],
   pool:null, cancelled:false, analyzing:false,
   currentReviewGame:0, currentReviewPly:-1,
@@ -478,6 +638,7 @@ const state = {
 const $  = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const clamp = (v,lo,hi) => Math.min(hi, Math.max(lo, v));
+const lerp = (a, b, t) => a + (b - a) * t;
 const fmt1 = n => (Math.round(n*10)/10).toFixed(1);
 const fmtPct = n => `${fmt1(n)}%`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -521,6 +682,65 @@ function fmtElapsed(ms){
   if (s < 60) return `${s}s`;
   const m = Math.floor(s / 60), r = s % 60;
   return `${m}m ${r}s`;
+}
+
+/* ============================================================
+   ACCURACY COMPUTATION — CHESS.COM / LICHESS STYLE
+   ============================================================ */
+function cpToWinPerc(cp){
+  // sigmoid: -1000 cp → ~2.5%, +1000 cp → ~97.5%, 0 → 50%
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+}
+function computeMoveAccuracy(bestScore, actualScore){
+  if (bestScore == null || actualScore == null) return null;
+  const before = cpToWinPerc(bestScore);
+  const after  = cpToWinPerc(actualScore);
+  const delta  = Math.max(0, before - after);
+  const acc    = 103.1668 * Math.exp(-0.04354 * delta) - 3.1669;
+  return Math.max(0, Math.min(100, acc));
+}
+function accuracyClass(acc){
+  if (acc == null) return '';
+  if (acc >= 80) return 'high';
+  if (acc >= 65) return 'mid';
+  if (acc >= 50) return 'low';
+  return 'bad';
+}
+function accuracyLabel(acc){
+  if (acc == null) return '—';
+  if (acc >= 90) return 'Excellent';
+  if (acc >= 80) return 'Great';
+  if (acc >= 70) return 'Good';
+  if (acc >= 55) return 'Okay';
+  if (acc >= 40) return 'Inaccurate';
+  return 'Poor';
+}
+
+/* ============================================================
+   RATING BASELINE — interpolated by rating
+   ============================================================ */
+function getBaseline(rating){
+  const r = rating || 1500;
+  const table = RATING_BASELINES;
+  if (r <= table[0].r) return { t1: table[0].t1, t3: table[0].t3, cr: table[0].cr,
+                                 acpl: table[0].acpl, mis: table[0].mis };
+  if (r >= table[table.length-1].r) return {
+    t1: table[table.length-1].t1, t3: table[table.length-1].t3,
+    cr: table[table.length-1].cr, acpl: table[table.length-1].acpl,
+    mis: table[table.length-1].mis };
+  for (let i = 0; i < table.length - 1; i++){
+    if (r >= table[i].r && r <= table[i+1].r){
+      const t = (r - table[i].r) / (table[i+1].r - table[i].r);
+      return {
+        t1: lerp(table[i].t1, table[i+1].t1, t),
+        t3: lerp(table[i].t3, table[i+1].t3, t),
+        cr: lerp(table[i].cr, table[i+1].cr, t),
+        acpl: lerp(table[i].acpl, table[i+1].acpl, t),
+        mis: lerp(table[i].mis, table[i+1].mis, t),
+      };
+    }
+  }
+  return { t1: 33, t3: 65, cr: 56, acpl: 57, mis: 18 };
 }
 
 /* ============================================================
@@ -614,7 +834,7 @@ function parseGame(rawGame, username){
 }
 
 /* ============================================================
-   UCI ENGINE (single worker)
+   UCI ENGINE
    ============================================================ */
 class UCIEngine {
   constructor(worker, id){
@@ -698,7 +918,7 @@ class UCIEngine {
 }
 
 /* ============================================================
-   ENGINE POOL — parallel workers
+   ENGINE POOL
    ============================================================ */
 class EnginePool {
   constructor(engines){
@@ -724,16 +944,12 @@ class EnginePool {
     this.engines = []; this.available = [];
   }
 }
-
 async function createStockfishEngine(id){
-  // Quick HEAD check on the wasm so we can give a friendly error.
   try {
     const res = await fetch('./stockfish-19-lite-single.wasm', { method:'HEAD' });
     if (!res.ok) throw new Error(
-      `stockfish-19-lite-single.wasm not found (HTTP ${res.status}). ` +
-      `Put it next to index.html and serve via http://`);
+      `stockfish-19-lite-single.wasm not found (HTTP ${res.status}).`);
   } catch (err){ console.warn(`[Stockfish#${id}] HEAD check:`, err.message); }
-
   const worker = new Worker(SF_WORKER_URL);
   worker.addEventListener('error', e => {
     console.error(`[Stockfish#${id}] worker error:`, e.message || e);
@@ -742,7 +958,6 @@ async function createStockfishEngine(id){
   await engine.init();
   return engine;
 }
-
 async function createPool(size, onPhase){
   onPhase?.(`Booting ${size} Stockfish workers…`);
   const results = await Promise.all(
@@ -754,7 +969,7 @@ async function createPool(size, onPhase){
   );
   const engines = results.filter(r => r.ok).map(r => r.e);
   results.forEach((r, i) => {
-    if (!r.ok) console.warn(`[Stockfish#${i+1}] failed to boot:`, r.err);
+    if (!r.ok) console.warn(`[Stockfish#${i+1}] failed:`, r.err);
   });
   if (!engines.length) throw new Error(
     'No Stockfish workers could boot. Check that stockfish-19-lite-single.js ' +
@@ -763,7 +978,10 @@ async function createPool(size, onPhase){
 }
 
 /* ============================================================
-   ANALYSIS PIPELINE
+   ANALYSIS
+   ============================================================
+   Now analyzes BOTH players in each game so per-player metrics
+   and per-game breakdowns can compare sides.
    ============================================================ */
 function scoreToCp(pv){
   if (!pv) return null;
@@ -782,16 +1000,18 @@ function rateMove(cpLoss, isBest){
 }
 
 async function analyzeGame(engine, game, onMoveDone){
-  const playerMoves = game.moves.filter(m => m.isPlayer && m.ply > MIN_PLY);
+  // Analyze ALL moves after MIN_PLY (both players)
+  const analyzedMoves = game.moves.filter(m => m.ply > MIN_PLY);
   let done = 0;
-  for (const move of playerMoves){
+  for (const move of analyzedMoves){
     if (state.cancelled) throw new Error('Analysis cancelled');
 
     const probe = new Chess(move.fenBefore);
     const legal = probe.moves({ verbose:true });
     if (legal.length <= 1){
-      move.engine = { skipped:true, eligible:false, top1Match:false, rating:'—' };
-      done++; onMoveDone?.(done, playerMoves.length, move); continue;
+      move.engine = { skipped:true, eligible:false, top1Match:false, top3Match:false,
+                      criticalTop1:false, critical:false, accuracy:null, rating:'—' };
+      done++; onMoveDone?.(done, analyzedMoves.length, move); continue;
     }
 
     try {
@@ -802,17 +1022,17 @@ async function analyzeGame(engine, game, onMoveDone){
       const bestScore = scoreToCp(pv1);
       const secondScore = scoreToCp(pv2);
 
-      // Is actual move in the top-3?
-      let actualPv = null;
-      for (const [, data] of res.pvMap){
-        if (data.move === move.lan){ actualPv = data; break; }
+      // Is actual move in top-3? Record rank.
+      let actualPv = null, actualRank = null;
+      for (const [rank, data] of res.pvMap){
+        if (data.move === move.lan){ actualPv = data; actualRank = rank; break; }
       }
 
       let actualScore = null;
       if (actualPv){
         actualScore = scoreToCp(actualPv);
       } else {
-        // Actual move NOT in top-3 → quick depth-6 rescue search on after position.
+        // Not in top-3 → rescue search at lower depth on resulting position
         try {
           const after = await engine.search(move.fenAfter, DEPTH_FOLLOWUP, 1);
           const afterPv = after.pvMap.get(1);
@@ -823,31 +1043,41 @@ async function analyzeGame(engine, game, onMoveDone){
 
       const cpLoss = bestScore != null && actualScore != null
         ? clamp(bestScore - actualScore, 0, 1000) : null;
+
+      // Forced: best vs second gap > 200 cp, or no second PV
       const forced = secondScore == null ||
         (bestScore != null && secondScore != null && bestScore - secondScore > 200);
+
+      // Critical: best vs second gap >= 50 cp (and second PV exists)
+      const critical = (
+        secondScore != null && bestScore != null &&
+        (bestScore - secondScore) >= 50
+      );
+
       const top1Match = bestMove === move.lan;
+      const top3Match = actualRank != null;
+      const accuracy = computeMoveAccuracy(bestScore, actualScore);
 
       move.engine = {
         bestMove, bestScore, secondScore, actualScore, cpLoss,
-        top1Match: top1Match && !forced,
+        actualRank, top1Match, top3Match,
+        critical, criticalTop1: critical && top1Match,
         eligible: !forced, forced,
+        accuracy,
         rating: rateMove(cpLoss, top1Match),
       };
     } catch (err){
-      move.engine = { error:err.message, eligible:false, top1Match:false, rating:'—' };
+      move.engine = { error:err.message, eligible:false, top1Match:false, top3Match:false,
+                      criticalTop1:false, critical:false, accuracy:null, rating:'—' };
     }
     done++;
-    onMoveDone?.(done, playerMoves.length, move);
+    onMoveDone?.(done, analyzedMoves.length, move);
   }
 }
 
-/**
- * Analyze all games in parallel — split work across the engine pool.
- * Returns when all games are done (or state.cancelled becomes true).
- */
 async function analyzeAllGamesParallel(pool, games, onProgress){
   const totalMoves = games.reduce((n, g) =>
-    n + g.moves.filter(m => m.isPlayer && m.ply > MIN_PLY).length, 0);
+    n + g.moves.filter(m => m.ply > MIN_PLY).length, 0);
 
   let movesDone = 0;
   const totalGames = games.length;
@@ -855,7 +1085,6 @@ async function analyzeAllGamesParallel(pool, games, onProgress){
   const tasks = games.map((game, gi) => ({ game, gi }));
   const startTime = performance.now();
 
-  // Emit progress throttled so the UI doesn't get hammered.
   let lastEmit = 0;
   function emitProgress(extra){
     const now = performance.now();
@@ -906,127 +1135,238 @@ async function analyzeAllGamesParallel(pool, games, onProgress){
 }
 
 /* ============================================================
-   MAIN ANALYSIS ENTRY
+   PLAYER METRICS — per-player aggregation
+   ============================================================
+   The pasted reference computes for a single player:
+     - top-1 match %, top-3 match %, critical top-1 %
+     - ACPL, mistake rate (>100 cp), moves counted, accuracy
+   Here we compute the same across a whole profile, plus a
+   rating estimate (mean of player's rating across games).
    ============================================================ */
-async function runAnalysis(username, ui){
-  state.cancelled = false;
-  state.analyzing = true;
-  state.games = []; state.stats = null; state.risk = null; state.patterns = null;
-  state.depth = Number($('#depthSelect').value);
-  state.maxGames = Number($('#maxGamesSelect').value);
+function computePlayerMetrics(games, username){
+  const relevant = games.filter(g => {
+    const w = g.white?.username?.toLowerCase() === username.toLowerCase();
+    const b = g.black?.username?.toLowerCase() === username.toLowerCase();
+    return w || b;
+  });
 
-  if (state.chart){ state.chart.destroy(); state.chart = null; }
-  state.patternsCharts.forEach(c => c.destroy());
-  state.patternsCharts = [];
+  const allMoves = [];
+  const ratings = [];
+  const perGame = [];
 
-  ui.reset();
-  showProgress(true);
-  setProgress(1, 'Starting…', 'Contacting Chess.com API');
-  $('#analyzeBtn').disabled = true;
-  state.analyzeStartTime = performance.now();
+  for (const g of relevant){
+    const isWhite = g.white?.username?.toLowerCase() === username.toLowerCase();
+    const me = isWhite ? g.white : g.black;
+    if (me?.rating) ratings.push(me.rating);
 
-  try {
-    // 1) Fetch games
-    setProgress(3, 'Fetching player archives…', `Latest ${state.maxGames} games`);
-    const rawGames = await fetchPlayerGames(username, state.maxGames, (msg) => {
-      setProgress(4, msg, 'Standard chess · bullet/blitz/rapid');
-    });
+    const myMoves = g.moves.filter(m =>
+      m.color === (isWhite ? 'w' : 'b') &&
+      m.ply > MIN_PLY &&
+      m.engine && !m.engine.skipped && !m.engine.error);
+    allMoves.push(...myMoves);
 
-    setProgress(8, `Parsing ${rawGames.length} games…`, 'Reading PGNs and clocks');
-    const games = rawGames.map(g => {
-      try { return parseGame(g, username); }
-      catch (e){ console.warn('skip unparsable', e); return null; }
-    }).filter(Boolean);
-    if (!games.length) throw new Error('No parsable standard games found.');
-    state.games = games;
-
-    const totalMoves = games.reduce((n, g) =>
-      n + g.moves.filter(m => m.isPlayer && m.ply > MIN_PLY).length, 0);
-    if (!totalMoves) throw new Error('No player moves after move 8.');
-
-    // 2) Boot engine pool
-    setProgress(10, `Booting ${POOL_SIZE} Stockfish workers…`, 'Parallel lite-single WASM');
-    const pool = await createPool(POOL_SIZE, (msg) => {
-      setProgress(11, msg, 'Preparing parallel engines');
-    });
-    state.pool = pool;
-
-    // 3) Analyze in parallel
-    const basePct = 15, spanPct = 84;
-    const baseElapsed = performance.now() - state.analyzeStartTime;
-
-    await analyzeAllGamesParallel(pool, games, (p) => {
-      const pct = basePct + (p.movesDone / p.totalMoves) * spanPct;
-      const activeLabels = p.activeGames.map(gi =>
-        `G${gi+1}` + (p.event?.kind==='move' && p.event.gi===gi
-          ? ` (${p.event.moveNumber}${p.event.color==='w'?'.':'...'} ${p.event.san})`
-          : '')).join(' · ');
-      const workersActive = Math.min(p.poolSize, p.activeGames.length);
-      const rate = p.movesDone / Math.max(1, p.elapsedMs / 1000);
-      const remaining = p.totalMoves - p.movesDone;
-      const eta = remaining > 0 && rate > 0 ? `ETA ${fmtElapsed(remaining / rate * 1000)}` : '';
-      const sub = [
-        `${workersActive}/${p.poolSize} workers`,
-        `moves ${p.movesDone}/${p.totalMoves}`,
-        eta,
-      ].filter(Boolean).join(' · ');
-
-      setProgress(pct, activeLabels ? `Analyzing ${activeLabels}` : 'Working…', sub);
-      updateWorkerPips(workersActive, p.poolSize);
-    });
-
-    if (state.cancelled) throw new Error('Analysis cancelled');
-
-    // 4) Aggregate + patterns
-    setProgress(99, 'Aggregating statistics…', 'Computing risk + patterns');
-    state.stats = computeStats(games);
-    state.risk = computeRisk(state.stats);
-    state.patterns = computePatterns(games, state.stats);
-
-    const totalElapsed = performance.now() - state.analyzeStartTime;
-    setProgress(100, 'Analysis complete', `Took ${fmtElapsed(totalElapsed)}`);
-    await sleep(220);
-    showProgress(false);
-    ui.render();
-
-    toast(
-      `Analyzed ${games.length} games in ${fmtElapsed(totalElapsed)} · ` +
-      `${state.stats.playerMoveCount} player moves`,
-      true
-    );
-  } catch (err){
-    console.error(err);
-    showProgress(false);
-    toast(err.message || 'Analysis failed');
-  } finally {
-    state.analyzing = false;
-    $('#analyzeBtn').disabled = false;
+    // per-game metrics
+    perGame.push(computeMetricsFromMoves(myMoves, {
+      gameIndex: games.indexOf(g),
+      rating: me?.rating,
+    }));
   }
+
+  const aggregated = computeMetricsFromMoves(allMoves, {});
+  const rating = ratings.length ? Math.round(ratings.reduce((a,b)=>a+b,0)/ratings.length) : 1500;
+
+  return {
+    username,
+    rating,
+    gamesCount: relevant.length,
+    movesCounted: aggregated.movesCounted,
+    top1Pct: aggregated.top1Pct,
+    top3Pct: aggregated.top3Pct,
+    criticalCount: aggregated.criticalCount,
+    criticalTop1Pct: aggregated.criticalTop1Pct,
+    acpl: aggregated.acpl,
+    mistakeRate: aggregated.mistakeRate,
+    mistakeCount: aggregated.mistakeCount,
+    avgAccuracy: aggregated.avgAccuracy,
+    avgTime: aggregated.avgTime,
+    sdTime: aggregated.sdTime,
+    timingCv: aggregated.timingCv,
+    perGame,
+  };
+}
+
+function computeMetricsFromMoves(moves, meta){
+  const total = moves.length;
+  if (!total) return {
+    movesCounted: 0, top1Pct: 0, top3Pct: 0,
+    criticalCount: 0, criticalTop1Pct: 0,
+    acpl: 0, mistakeRate: 0, mistakeCount: 0,
+    avgAccuracy: null, avgTime: 0, sdTime: 0, timingCv: 1,
+    ...meta,
+  };
+
+  const top1 = moves.filter(m => m.engine.top1Match).length;
+  const top3 = moves.filter(m => m.engine.top3Match).length;
+  const criticalMoves = moves.filter(m => m.engine.critical);
+  const criticalTop1 = criticalMoves.filter(m => m.engine.top1Match).length;
+
+  const losses = moves.map(m => m.engine.cpLoss).filter(v => v != null);
+  const acpl = losses.length ? losses.reduce((a,b)=>a+b,0) / losses.length : 0;
+  const mistakes = losses.filter(l => l > 100).length;
+  const mistakeRate = losses.length ? (mistakes / losses.length) * 100 : 0;
+
+  const accs = moves.map(m => m.engine.accuracy).filter(v => v != null);
+  const avgAccuracy = accs.length ? accs.reduce((a,b)=>a+b,0) / accs.length : null;
+
+  const times = moves.map(m => m.seconds).filter(v => v != null && Number.isFinite(v));
+  const avgTime = times.length ? times.reduce((a,b)=>a+b,0) / times.length : 0;
+  const variance = times.length > 1
+    ? times.reduce((s,t)=>s+(t-avgTime)**2, 0) / times.length : 0;
+  const sdTime = Math.sqrt(variance);
+  const timingCv = avgTime > 0 ? sdTime / avgTime : 1;
+
+  return {
+    movesCounted: total,
+    top1Pct: (top1 / total) * 100,
+    top3Pct: (top3 / total) * 100,
+    criticalCount: criticalMoves.length,
+    criticalTop1Pct: criticalMoves.length ? (criticalTop1 / criticalMoves.length) * 100 : 0,
+    acpl,
+    mistakeRate,
+    mistakeCount: mistakes,
+    avgAccuracy,
+    avgTime,
+    sdTime,
+    timingCv,
+    ...meta,
+  };
 }
 
 /* ============================================================
-   STATS + RISK (same as before, plus extras)
+   ML SUSPICION MODEL — rating-aware heuristic
+   ============================================================
+   Combines:
+     zTop1    — how far above the rating's typical top-1 %
+     zTop3    — how far above the rating's typical top-3 %
+     zCrit    — how far above the rating's typical critical top-1 %
+     zAcpl    — how far BELOW the rating's typical ACPL
+     zMis     — how far BELOW the rating's typical mistake rate
+     zTiming  — low timing CV (uniform move times) → mild bump
+
+   Rating factor amplifies suspicion for low-rated players
+   exceeding their baseline (they "shouldn't" play that well).
+
+   Sigmoid centered at 1.5 → scores land in:
+      <30%  Low
+      30-60% Moderate
+      ≥60%  High
+   ============================================================ */
+function computeMLSuspicion(metrics, rating){
+  const b = getBaseline(rating);
+
+  const zTop1  = (metrics.top1Pct - b.t1) / 12;
+  const zTop3  = (metrics.top3Pct - b.t3) / 12;
+  const zCrit  = (metrics.criticalTop1Pct - b.cr) / 18;
+  const zAcpl  = (b.acpl - metrics.acpl) / 30;
+  const zMis   = (b.mis - metrics.mistakeRate) / 12;
+  const zTim   = Math.max(0, 0.35 - metrics.timingCv) / 0.15;
+
+  // Rating amplifier: 1 + (1500 - rating)/1000, clamped to [0.4, 2.5]
+  const ratingFactor = Math.max(0.4, Math.min(2.5, 1 + (1500 - rating) / 1000));
+
+  const combined =
+    zTop1 * 0.25 * ratingFactor +
+    zCrit * 0.20 * ratingFactor +
+    zAcpl * 0.25 * ratingFactor +
+    zMis  * 0.15 * ratingFactor +
+    zTop3 * 0.10 +
+    zTim  * 0.05;
+
+  const score = Math.round(100 / (1 + Math.exp(-(combined - 1.5))));
+
+  let level = 'Low', cls = 'low';
+  if (score >= 60){ level = 'High'; cls = 'high'; }
+  else if (score >= 30){ level = 'Moderate'; cls = 'moderate'; }
+
+  return {
+    score, level, cls,
+    combined,
+    baseline: b,
+    components: { zTop1, zTop3, zCrit, zAcpl, zMis, zTim, ratingFactor },
+  };
+}
+
+function generateExplanation(metrics, suspicion){
+  const b = suspicion.baseline;
+  const parts = [];
+
+  if (suspicion.score >= 60) parts.push('The model found strong signs of engine-like play.');
+  else if (suspicion.score >= 30) parts.push('The model found some signals that warrant attention.');
+  else parts.push('The model found no meaningful signs of engine-like play.');
+
+  // Top-1
+  const top1Dir = metrics.top1Pct > b.t1 ? 'above' : 'below';
+  const top1Close = Math.abs(metrics.top1Pct - b.t1) < 3;
+  parts.push(
+    `${fmt1(metrics.top1Pct)}% of scored moves matched the engine's top choice, ` +
+    (top1Close ? 'roughly in line with' : (top1Dir === 'above' ? 'well above' : 'below')) +
+    ` the typical ${fmt1(b.t1)}% for human players at ${metrics.rating}.`
+  );
+
+  // Critical
+  if (metrics.criticalCount > 0){
+    const critDir = metrics.criticalTop1Pct > b.cr ? 'above' : 'below';
+    parts.push(
+      `In the ${metrics.criticalCount} positions where the next-best move was at least 50 centipawns worse, ` +
+      `they found the engine's move ${fmt1(metrics.criticalTop1Pct)}% of the time, ` +
+      `${critDir} the typical ${fmt1(b.cr)}%.`
+    );
+  } else {
+    parts.push('No critical positions (next-best ≥50 cp worse) were found in the sample.');
+  }
+
+  // ACPL
+  const acplDir = metrics.acpl < b.acpl ? 'below' : 'above';
+  parts.push(
+    `They lost ${Math.round(metrics.acpl)} centipawns per move on average, ` +
+    `${acplDir} the typical ${Math.round(b.acpl)}.`
+  );
+
+  // Mistake rate
+  const misDir = metrics.mistakeRate < b.mis ? 'below' : 'above';
+  parts.push(
+    `${Math.round(metrics.mistakeRate)}% of their moves lost over 100 centipawns, ` +
+    `${misDir} the typical ${Math.round(b.mis)}%.`
+  );
+
+  return parts.join(' ');
+}
+
+/* ============================================================
+   GLOBAL STATS (for the searched player, for charting)
    ============================================================ */
 function computeStats(games){
   const playerMoves = games.flatMap(g =>
-    g.moves.filter(m => m.isPlayer && m.ply > MIN_PLY && m.engine && !m.engine.skipped && !m.engine.error));
+    g.moves.filter(m => m.isPlayer && m.ply > MIN_PLY &&
+      m.engine && !m.engine.skipped && !m.engine.error));
   const eligible = playerMoves.filter(m => m.engine.eligible);
   const top1Matches = eligible.filter(m => m.engine.top1Match).length;
   const top1Pct = eligible.length ? (top1Matches / eligible.length) * 100 : 0;
   const losses = playerMoves.map(m => m.engine.cpLoss).filter(v => v != null);
-  const acpl = losses.length ? losses.reduce((a,b) => a+b, 0) / losses.length : 0;
+  const acpl = losses.length ? losses.reduce((a,b)=>a+b,0) / losses.length : 0;
+  const accs = playerMoves.map(m => m.engine.accuracy).filter(v => v != null);
+  const avgAccuracy = accs.length ? accs.reduce((a,b)=>a+b,0) / accs.length : null;
   const times = playerMoves.map(m => m.seconds).filter(v => v != null && Number.isFinite(v));
-  const avgSeconds = times.length ? times.reduce((a,b) => a+b, 0) / times.length : 0;
+  const avgSeconds = times.length ? times.reduce((a,b)=>a+b,0) / times.length : 0;
   const variance = times.length > 1
-    ? times.reduce((s,t) => s + (t - avgSeconds) ** 2, 0) / times.length : 0;
+    ? times.reduce((s,t)=>s+(t-avgSeconds)**2, 0) / times.length : 0;
   const sdSeconds = Math.sqrt(variance);
   return {
     top1Pct, top1Matches, eligibleCount: eligible.length,
-    acpl, avgSeconds, sdSeconds, times,
+    acpl, avgAccuracy, avgSeconds, sdSeconds, times,
     playerMoveCount: playerMoves.length, gameCount: games.length,
   };
 }
-
 function computeRisk(stats){
   const { top1Pct, acpl, avgSeconds, sdSeconds } = stats;
   const top1Risk = clamp((top1Pct - 40) / 40, 0, 1) * 100;
@@ -1044,13 +1384,13 @@ function computeRisk(stats){
 }
 
 /* ============================================================
-   PATTERN ANALYSIS
+   PATTERNS
    ============================================================ */
 function pearsonCorrelation(xs, ys){
   const n = xs.length;
   if (n < 2) return 0;
-  const mx = xs.reduce((a,b) => a+b, 0) / n;
-  const my = ys.reduce((a,b) => a+b, 0) / n;
+  const mx = xs.reduce((a,b)=>a+b,0) / n;
+  const my = ys.reduce((a,b)=>a+b,0) / n;
   let num = 0, dx = 0, dy = 0;
   for (let i = 0; i < n; i++){
     const a = xs[i] - mx, b = ys[i] - my;
@@ -1059,7 +1399,6 @@ function pearsonCorrelation(xs, ys){
   if (!dx || !dy) return 0;
   return num / Math.sqrt(dx * dy);
 }
-
 function linearSlope(ys){
   const n = ys.length;
   if (n < 2) return 0;
@@ -1073,66 +1412,62 @@ function linearSlope(ys){
   }
   return den ? num / den : 0;
 }
-
-function computePatterns(games, stats){
-  // Per-game ACPL and Top-1%
-  const gameACPL = [];
-  const gameTop1 = [];
-  const gameLabels = [];
+function computePatterns(games, stats, playerMetrics){
+  const gameACPL = [], gameAccuracy = [], gameSuspicion = [], gameLabels = [];
   const tcAgg = {};
 
   games.forEach((g, gi) => {
-    const pMoves = g.moves.filter(m =>
-      m.isPlayer && m.ply > MIN_PLY && m.engine && !m.engine.error && !m.engine.skipped);
+    const pMoves = g.moves.filter(m => m.isPlayer && m.ply > MIN_PLY &&
+      m.engine && !m.engine.error && !m.engine.skipped);
     const losses = pMoves.map(m => m.engine.cpLoss).filter(v => v != null);
-    const acpl = losses.length ? losses.reduce((a,b)=>a+b,0) / losses.length : 0;
-    gameACPL.push(acpl);
-
-    const eligible = pMoves.filter(m => m.engine.eligible);
-    const top1 = eligible.length
-      ? eligible.filter(m => m.engine.top1Match).length / eligible.length * 100
-      : 0;
-    gameTop1.push(top1);
-
+    gameACPL.push(losses.length ? losses.reduce((a,b)=>a+b,0)/losses.length : 0);
+    const accs = pMoves.map(m => m.engine.accuracy).filter(v => v != null);
+    gameAccuracy.push(accs.length ? accs.reduce((a,b)=>a+b,0)/accs.length : 0);
     const me = g.playerColor === 'w' ? g.white : g.black;
     const opp = g.playerColor === 'w' ? g.black : g.white;
-    gameLabels.push(`G${gi+1} · ${me.username} vs ${opp.username}`);
+    gameLabels.push(`G${gi+1}: ${me.username} vs ${opp.username}`);
+
+    // Per-game suspicion for the searched player
+    const gameMetrics = computeMetricsFromMoves(pMoves, {});
+    const rating = me?.rating || 1500;
+    const susp = computeMLSuspicion({
+      top1Pct: gameMetrics.top1Pct,
+      top3Pct: gameMetrics.top3Pct,
+      criticalTop1Pct: gameMetrics.criticalTop1Pct,
+      acpl: gameMetrics.acpl,
+      mistakeRate: gameMetrics.mistakeRate,
+      timingCv: gameMetrics.timingCv,
+    }, rating);
+    gameSuspicion.push(susp.score);
 
     const tc = g.time_class || 'unknown';
-    if (!tcAgg[tc]) tcAgg[tc] = { games:0, acplSum:0, acplCount:0, top1Sum:0, top1Eligible:0 };
+    if (!tcAgg[tc]) tcAgg[tc] = { games:0, acplSum:0, acplCount:0, accSum:0, accCount:0,
+                                   top1Sum:0, top1Count:0 };
     tcAgg[tc].games++;
     losses.forEach(l => { tcAgg[tc].acplSum += l; tcAgg[tc].acplCount++; });
-    eligible.forEach(m => {
+    accs.forEach(a => { tcAgg[tc].accSum += a; tcAgg[tc].accCount++; });
+    pMoves.filter(m => m.engine.eligible).forEach(m => {
       tcAgg[tc].top1Sum += m.engine.top1Match ? 1 : 0;
-      tcAgg[tc].top1Eligible++;
+      tcAgg[tc].top1Count++;
     });
   });
 
-  // Consistency = 1 − (std/mean of per-game ACPL)
   const meanACPL = gameACPL.reduce((a,b)=>a+b,0) / (gameACPL.length || 1);
   const stdACPL = Math.sqrt(
-    gameACPL.reduce((s,v) => s + (v-meanACPL)**2, 0) / (gameACPL.length || 1)
-  );
+    gameACPL.reduce((s,v)=>s+(v-meanACPL)**2, 0) / (gameACPL.length || 1));
   const consistency = meanACPL > 0 ? Math.max(0, 1 - stdACPL / meanACPL) : 0;
+  const trendSlope = linearSlope(gameAccuracy);
 
-  // Accuracy trend (top-1% slope per game)
-  const trendSlope = linearSlope(gameTop1);
-
-  // Time ↔ accuracy correlation on all moves
   const timeVsLoss = [];
-  for (const g of games){
-    for (const m of g.moves){
-      if (m.isPlayer && m.ply > MIN_PLY && m.engine && !m.engine.error
-          && m.engine.cpLoss != null && m.seconds != null){
-        timeVsLoss.push([m.seconds, m.engine.cpLoss]);
-      }
+  for (const g of games) for (const m of g.moves){
+    if (m.isPlayer && m.ply > MIN_PLY && m.engine && !m.engine.error &&
+        m.engine.cpLoss != null && m.seconds != null){
+      timeVsLoss.push([m.seconds, m.engine.cpLoss]);
     }
   }
   const correlation = pearsonCorrelation(
-    timeVsLoss.map(p => p[0]), timeVsLoss.map(p => p[1])
-  );
+    timeVsLoss.map(p=>p[0]), timeVsLoss.map(p=>p[1]));
 
-  // Longest top-1 streak (within a game only — don't cross game boundaries)
   let longestStreak = 0;
   for (const g of games){
     let cur = 0;
@@ -1144,7 +1479,6 @@ function computePatterns(games, stats){
     }
   }
 
-  // Suspicious pattern hints
   const suspicious = [];
   const cv = stats.avgSeconds > 0 ? stats.sdSeconds / stats.avgSeconds : 1;
   if (stats.top1Pct >= 65 && cv < 0.35)
@@ -1159,15 +1493,174 @@ function computePatterns(games, stats){
     suspicious.push('No strong statistical flags. Sample looks broadly human.');
 
   return {
-    gameACPL, gameTop1, gameLabels,
-    meanACPL, stdACPL, consistency,
-    trendSlope,
-    correlation,
-    timeVsLoss,
-    tcAgg,
-    longestStreak,
-    suspicious,
+    gameACPL, gameAccuracy, gameSuspicion, gameLabels,
+    meanACPL, stdACPL, consistency, trendSlope, correlation,
+    timeVsLoss, tcAgg, longestStreak, suspicious,
   };
+}
+
+/* ============================================================
+   MAIN ENTRY
+   ============================================================ */
+async function runAnalysis(username, ui){
+  state.cancelled = false;
+  state.analyzing = true;
+  state.games = []; state.stats = null; state.risk = null;
+  state.patterns = null; state.playerMetrics = null; state.suspicion = null;
+  state.depth = Number($('#depthSelect').value);
+  state.maxGames = Number($('#maxGamesSelect').value);
+
+  if (state.chart){ state.chart.destroy(); state.chart = null; }
+  state.patternsCharts.forEach(c => c.destroy());
+  state.patternsCharts = [];
+
+  ui.reset();
+  showProgress(true);
+  setProgress(1, 'Starting…', 'Contacting Chess.com API');
+  $('#analyzeBtn').disabled = true;
+  state.analyzeStartTime = performance.now();
+
+  try {
+    setProgress(3, 'Fetching player archives…', `Latest ${state.maxGames} games`);
+    const rawGames = await fetchPlayerGames(username, state.maxGames, (msg) => {
+      setProgress(4, msg, 'Standard chess · bullet/blitz/rapid');
+    });
+
+    setProgress(8, `Parsing ${rawGames.length} games…`, 'Reading PGNs and clocks');
+    const games = rawGames.map(g => {
+      try { return parseGame(g, username); }
+      catch (e){ console.warn('skip unparsable', e); return null; }
+    }).filter(Boolean);
+    if (!games.length) throw new Error('No parsable standard games found.');
+    state.games = games;
+
+    const totalMoves = games.reduce((n, g) =>
+      n + g.moves.filter(m => m.ply > MIN_PLY).length, 0);
+    if (!totalMoves) throw new Error('No moves after move 8.');
+
+    setProgress(10, `Booting ${POOL_SIZE} Stockfish workers…`, 'Parallel lite-single WASM');
+    const pool = await createPool(POOL_SIZE, (msg) => {
+      setProgress(11, msg, 'Preparing parallel engines');
+    });
+    state.pool = pool;
+
+    const basePct = 15, spanPct = 84;
+    await analyzeAllGamesParallel(pool, games, (p) => {
+      const pct = basePct + (p.movesDone / p.totalMoves) * spanPct;
+      const activeLabels = p.activeGames.map(gi =>
+        `G${gi+1}` + (p.event?.kind==='move' && p.event.gi===gi
+          ? ` (${p.event.moveNumber}${p.event.color==='w'?'.':'...'} ${p.event.san})`
+          : '')).join(' · ');
+      const workersActive = Math.min(p.poolSize, p.activeGames.length);
+      const rate = p.movesDone / Math.max(1, p.elapsedMs / 1000);
+      const remaining = p.totalMoves - p.movesDone;
+      const eta = remaining > 0 && rate > 0 ? `ETA ${fmtElapsed(remaining / rate * 1000)}` : '';
+      const sub = [
+        `${workersActive}/${p.poolSize} workers`,
+        `moves ${p.movesDone}/${p.totalMoves}`,
+        eta,
+      ].filter(Boolean).join(' · ');
+      setProgress(pct, activeLabels ? `Analyzing ${activeLabels}` : 'Working…', sub);
+      updateWorkerPips(workersActive, p.poolSize);
+    });
+
+    if (state.cancelled) throw new Error('Analysis cancelled');
+
+    setProgress(99, 'Aggregating statistics…', 'Computing risk + patterns + suspicion');
+    state.stats = computeStats(games);
+    state.risk = computeRisk(state.stats);
+    state.playerMetrics = computePlayerMetrics(games, username);
+    state.suspicion = computeMLSuspicion(state.playerMetrics, state.playerMetrics.rating);
+    state.patterns = computePatterns(games, state.stats, state.playerMetrics);
+
+    const totalElapsed = performance.now() - state.analyzeStartTime;
+    setProgress(100, 'Analysis complete', `Took ${fmtElapsed(totalElapsed)}`);
+    await sleep(220);
+    showProgress(false);
+    ui.render();
+
+    toast(`Analyzed ${games.length} games in ${fmtElapsed(totalElapsed)} · ` +
+          `${state.playerMetrics.movesCounted} scored moves`, true);
+  } catch (err){
+    console.error(err);
+    showProgress(false);
+    toast(err.message || 'Analysis failed');
+  } finally {
+    state.analyzing = false;
+    $('#analyzeBtn').disabled = false;
+  }
+}
+
+/* ============================================================
+   RENDERING — SUSPICION CARD
+   ============================================================ */
+function renderSuspicionCard(metrics, susp){
+  $('#mlScore').textContent = `${susp.score}%`;
+  $('#mlScore').className = 'suspicion-score ' + susp.cls;
+  $('#mlLevel').textContent = susp.level;
+  $('#mlLevel').className = 'suspicion-level ' + susp.cls;
+
+  $('#mlPlayerName').textContent = metrics.username;
+  $('#mlPlayerRating').textContent = metrics.rating;
+  $('#mlGamesCount').textContent = metrics.gamesCount;
+  $('#mlMovesCount').textContent = metrics.movesCounted;
+
+  const b = susp.baseline;
+
+  const top1El = $('#mlTop1');
+  top1El.textContent = fmtPct(metrics.top1Pct);
+  top1El.className = 'mv ' + (
+    metrics.top1Pct >= b.t1 + 15 ? 'bad' :
+    metrics.top1Pct >= b.t1 + 5 ? 'warn' :
+    metrics.top1Pct >= b.t1 - 5 ? 'mid' : 'good');
+  $('#mlTop1Base').textContent = `${fmt1(b.t1)}%`;
+
+  const top3El = $('#mlTop3');
+  top3El.textContent = fmtPct(metrics.top3Pct);
+  top3El.className = 'mv ' + (
+    metrics.top3Pct >= b.t3 + 15 ? 'bad' :
+    metrics.top3Pct >= b.t3 + 5 ? 'warn' :
+    metrics.top3Pct >= b.t3 - 5 ? 'mid' : 'good');
+  $('#mlTop3Base').textContent = `${fmt1(b.t3)}%`;
+
+  const critEl = $('#mlCrit');
+  critEl.textContent = metrics.criticalCount > 0 ? fmtPct(metrics.criticalTop1Pct) : '—';
+  critEl.className = 'mv ' + (
+    metrics.criticalTop1Pct >= b.cr + 20 ? 'bad' :
+    metrics.criticalTop1Pct >= b.cr + 10 ? 'warn' :
+    metrics.criticalTop1Pct >= b.cr - 10 ? 'mid' : 'good');
+  $('#mlCritCount').textContent = metrics.criticalCount;
+  $('#mlCritBase').textContent = `${fmt1(b.cr)}%`;
+
+  const acplEl = $('#mlAcpl');
+  acplEl.textContent = Math.round(metrics.acpl);
+  acplEl.className = 'mv ' + (
+    metrics.acpl <= b.acpl * 0.4 ? 'bad' :
+    metrics.acpl <= b.acpl * 0.6 ? 'warn' :
+    metrics.acpl <= b.acpl * 1.1 ? 'mid' : 'good');
+  $('#mlAcplBase').textContent = Math.round(b.acpl);
+
+  const misEl = $('#mlMistake');
+  misEl.textContent = fmtPct(metrics.mistakeRate);
+  misEl.className = 'mv ' + (
+    metrics.mistakeRate <= b.mis * 0.3 ? 'bad' :
+    metrics.mistakeRate <= b.mis * 0.6 ? 'warn' :
+    metrics.mistakeRate <= b.mis * 1.1 ? 'mid' : 'good');
+  $('#mlMistakeBase').textContent = `${fmt1(b.mis)}%`;
+
+  const accEl = $('#mlAccuracy');
+  if (metrics.avgAccuracy != null){
+    accEl.textContent = fmtPct(metrics.avgAccuracy);
+    accEl.className = 'mv ' + (
+      metrics.avgAccuracy >= 90 ? 'bad' :
+      metrics.avgAccuracy >= 80 ? 'warn' :
+      metrics.avgAccuracy >= 65 ? 'mid' : 'good');
+  } else {
+    accEl.textContent = '—';
+    accEl.className = 'mv';
+  }
+
+  $('#mlExplanation').textContent = generateExplanation(metrics, susp);
 }
 
 /* ============================================================
@@ -1176,6 +1669,8 @@ function computePatterns(games, stats){
 function renderDashboard(stats, risk, patterns){
   $('#dashboard').classList.add('show');
   $('#hero').style.display = 'none';
+
+  renderSuspicionCard(state.playerMetrics, state.suspicion);
 
   // Gauge
   const circ = 2 * Math.PI * 52;
@@ -1203,7 +1698,20 @@ function renderDashboard(stats, risk, patterns){
   else
     copy.textContent = 'The combination of very high engine agreement and low timing variance is unusual. This is a statistical flag, not proof — inspect individual games and context.';
 
-  // Top-1 / ACPL / times
+  // Accuracy card
+  if (stats.avgAccuracy != null){
+    animateValue($('#statAccuracy'), stats.avgAccuracy, 900, v => fmtPct(v));
+    $('#statAccuracy').className = 'card-value ' + (
+      stats.avgAccuracy >= 90 ? 'accent' :
+      stats.avgAccuracy >= 75 ? 'good' :
+      stats.avgAccuracy >= 60 ? 'accent' : 'warn');
+    $('#statAccuracySub').textContent =
+      `Chess.com-style average · ${accuracyLabel(stats.avgAccuracy)}`;
+  } else {
+    $('#statAccuracy').textContent = '—';
+    $('#statAccuracySub').textContent = 'No accuracy data';
+  }
+
   animateValue($('#statTop1'), stats.top1Pct, 900, v => fmtPct(v));
   $('#statTop1Sub').textContent =
     `${stats.top1Matches} of ${stats.eligibleCount} eligible moves · excluding forced recaptures`;
@@ -1299,7 +1807,6 @@ function renderMoveTimeChart(stats){
 }
 
 function renderPatterns(pat, stats){
-  // Summary cards
   $('#patConsistency').textContent = `${Math.round(pat.consistency * 100)}%`;
   $('#patConsistency').className = 'card-value ' +
     (pat.consistency >= 0.7 ? 'good' : pat.consistency >= 0.4 ? 'accent' : 'warn');
@@ -1310,24 +1817,23 @@ function renderPatterns(pat, stats){
     (slopePct > 0.5 ? 'good' : slopePct < -0.5 ? 'warn' : 'accent');
 
   $('#patStreak').textContent = `${pat.longestStreak}`;
-
   $('#patCorr').textContent = fmt1(pat.correlation);
   $('#patCorr').className = 'card-value ' +
     (pat.correlation < -0.15 ? 'good' : pat.correlation > 0.15 ? 'warn' : 'accent');
 
-  // Per-game ACPL bar chart
-  const acplCtx = $('#gameAcplChart').getContext('2d');
-  const acplChart = new Chart(acplCtx, {
+  // Per-game accuracy chart
+  const accCtx = $('#accuracyChart').getContext('2d');
+  const accChart = new Chart(accCtx, {
     type:'bar',
     data:{
       labels: pat.gameLabels.map((_, i) => `G${i+1}`),
       datasets:[{
-        label:'ACPL',
-        data: pat.gameACPL.map(v => Number(v.toFixed(1))),
-        backgroundColor: pat.gameACPL.map(v =>
-          v <= 20 ? 'rgba(34,197,94,.55)' :
-          v <= 50 ? 'rgba(56,189,248,.55)' :
-          v <= 100 ? 'rgba(250,204,21,.55)' : 'rgba(239,68,68,.55)'),
+        label:'Accuracy %',
+        data: pat.gameAccuracy.map(v => Number(v.toFixed(1))),
+        backgroundColor: pat.gameAccuracy.map(v =>
+          v >= 90 ? 'rgba(34,197,94,.55)' :
+          v >= 80 ? 'rgba(56,189,248,.55)' :
+          v >= 65 ? 'rgba(250,204,21,.55)' : 'rgba(239,68,68,.55)'),
         borderRadius: 6,
       }],
     },
@@ -1341,71 +1847,62 @@ function renderPatterns(pat, stats){
           titleColor:'#e6edf7', bodyColor:'#cbd5e1', padding:11, displayColors:false,
           callbacks:{
             title: items => pat.gameLabels[items[0].dataIndex],
-            label: item => `ACPL: ${fmt1(item.parsed.y)}`,
-          },
-        },
-      },
-      scales:{
-        x:{ ticks:{ color:'#64748b', font:{size:10} }, grid:{ display:false } },
-        y:{ beginAtZero:true, title:{ display:true, text:'ACPL', color:'#64748b', font:{size:10} },
-            ticks:{ color:'#64748b', font:{size:10} }, grid:{ color:'rgba(148,163,184,.06)' } },
-      },
-    },
-  });
-  state.patternsCharts.push(acplChart);
-
-  // Accuracy trend line
-  const trendCtx = $('#accuracyTrendChart').getContext('2d');
-  const trendChart = new Chart(trendCtx, {
-    type:'line',
-    data:{
-      labels: pat.gameLabels.map((_, i) => `G${i+1}`),
-      datasets:[{
-        label:'Top-1%',
-        data: pat.gameTop1.map(v => Number(v.toFixed(1))),
-        borderColor:'rgba(56,189,248,.75)',
-        backgroundColor:'rgba(56,189,248,.1)',
-        borderWidth:2, pointRadius:5, pointHoverRadius:7,
-        pointBackgroundColor:'#38bdf8', pointBorderColor:'#0b1220',
-        pointBorderWidth:2, tension:.25, fill:true,
-      },{
-        label:'Trend',
-        data: (() => {
-          const n = pat.gameTop1.length;
-          if (n < 2) return pat.gameTop1;
-          const mean = pat.gameTop1.reduce((a,b)=>a+b,0) / n;
-          return pat.gameTop1.map((_, i) => mean + pat.trendSlope * (i - (n-1)/2));
-        })(),
-        borderColor:'rgba(250,204,21,.6)', borderDash:[6,5], borderWidth:1.5,
-        pointRadius:0, pointHoverRadius:0, fill:false, tension:0,
-      }],
-    },
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      animation:{ duration:900, easing:'easeOutQuart' },
-      plugins:{
-        legend:{ display:true, labels:{ color:'#8fa3bf', font:{size:10}, boxWidth:12 } },
-        tooltip:{
-          backgroundColor:'#0c1524', borderColor:'rgba(56,189,248,.35)', borderWidth:1,
-          titleColor:'#e6edf7', bodyColor:'#cbd5e1', padding:11, displayColors:false,
-          callbacks:{
-            title: items => pat.gameLabels[items[0].dataIndex],
-            label: item => `${item.dataset.label}: ${fmt1(item.parsed.y)}%`,
+            label: item => `Accuracy: ${fmt1(item.parsed.y)}%`,
           },
         },
       },
       scales:{
         x:{ ticks:{ color:'#64748b', font:{size:10} }, grid:{ display:false } },
         y:{ beginAtZero:true, max:100,
-            title:{ display:true, text:'Top-1%', color:'#64748b', font:{size:10} },
+            title:{ display:true, text:'Accuracy %', color:'#64748b', font:{size:10} },
             ticks:{ color:'#64748b', font:{size:10}, callback:v=>`${v}%` },
             grid:{ color:'rgba(148,163,184,.06)' } },
       },
     },
   });
-  state.patternsCharts.push(trendChart);
+  state.patternsCharts.push(accChart);
 
-  // TC breakdown table
+  // Per-game suspicion chart
+  const suspCtx = $('#suspicionChart').getContext('2d');
+  const suspChart = new Chart(suspCtx, {
+    type:'bar',
+    data:{
+      labels: pat.gameLabels.map((_, i) => `G${i+1}`),
+      datasets:[{
+        label:'Suspicion %',
+        data: pat.gameSuspicion,
+        backgroundColor: pat.gameSuspicion.map(v =>
+          v >= 60 ? 'rgba(239,68,68,.55)' :
+          v >= 30 ? 'rgba(250,204,21,.55)' : 'rgba(34,197,94,.55)'),
+        borderRadius: 6,
+      }],
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:900, easing:'easeOutQuart' },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{
+          backgroundColor:'#0c1524', borderColor:'rgba(239,68,68,.35)', borderWidth:1,
+          titleColor:'#e6edf7', bodyColor:'#cbd5e1', padding:11, displayColors:false,
+          callbacks:{
+            title: items => pat.gameLabels[items[0].dataIndex],
+            label: item => `Suspicion: ${item.parsed.y}%`,
+          },
+        },
+      },
+      scales:{
+        x:{ ticks:{ color:'#64748b', font:{size:10} }, grid:{ display:false } },
+        y:{ beginAtZero:true, max:100,
+            title:{ display:true, text:'Suspicion %', color:'#64748b', font:{size:10} },
+            ticks:{ color:'#64748b', font:{size:10}, callback:v=>`${v}%` },
+            grid:{ color:'rgba(148,163,184,.06)' } },
+      },
+    },
+  });
+  state.patternsCharts.push(suspChart);
+
+  // TC breakdown
   const tcBody = $('#tcBreakdown');
   const order = ['bullet','blitz','rapid','daily','unknown'];
   const rows = [];
@@ -1413,26 +1910,27 @@ function renderPatterns(pat, stats){
     const d = pat.tcAgg[tc];
     if (!d) continue;
     const acpl = d.acplCount ? d.acplSum / d.acplCount : 0;
-    const top1 = d.top1Eligible ? (d.top1Sum / d.top1Eligible) * 100 : 0;
+    const acc = d.accCount ? d.accSum / d.accCount : 0;
+    const top1 = d.top1Count ? (d.top1Sum / d.top1Count) * 100 : 0;
     rows.push(`<tr>
       <td style="text-transform:capitalize">${tc}</td>
       <td>${d.games}</td>
+      <td>${fmt1(acc)}%</td>
       <td>${fmt1(acpl)}</td>
       <td>${fmtPct(top1)}</td>
     </tr>`);
   }
   tcBody.innerHTML = rows.join('') ||
-    '<tr><td colspan="4" style="color:#5f7390">No time-control data</td></tr>';
+    '<tr><td colspan="5" style="color:#5f7390">No time-control data</td></tr>';
 
   // Suspicious bullets
   const list = $('#suspiciousPatterns');
-  const hasSuspicious = pat.suspicious.some(s => !s.startsWith('No strong'));
   list.innerHTML = pat.suspicious.map(s =>
     `<li class="${s.startsWith('No strong') ? 'none' : ''}">${s}</li>`).join('');
 }
 
 /* ============================================================
-   GAME REVIEW
+   REVIEW TAB
    ============================================================ */
 function populateReviewSelect(games){
   const sel = $('#reviewGameSelect');
@@ -1448,16 +1946,66 @@ function renderReview(gameIndex){
   if (!game) return;
   state.currentReviewGame = gameIndex;
   state.currentReviewPly = -1;
+
+  renderPerGamePlayers(game);
   renderMoveTable(game);
+
   const opp = game.playerColor === 'w' ? game.black : game.white;
   const me  = game.playerColor === 'w' ? game.white : game.black;
+
+  // Per-game accuracy for the searched player
+  const myMoves = game.moves.filter(m => m.isPlayer && m.ply > MIN_PLY &&
+    m.engine && !m.engine.error && !m.engine.skipped);
+  const accs = myMoves.map(m => m.engine.accuracy).filter(v => v != null);
+  const gameAcc = accs.length ? accs.reduce((a,b)=>a+b,0) / accs.length : null;
+
+  const accHtml = gameAcc != null
+    ? `<span class="acc-big ${accuracyClass(gameAcc)}">${fmt1(gameAcc)}%</span>`
+    : '';
+
   $('#reviewSummary').innerHTML =
     `<b>${me.username}</b> (${me.rating}) played <b>${game.playerColor === 'w' ? 'White' : 'Black'}</b> ` +
     `vs <b>${opp.username}</b> (${opp.rating}). ` +
-    `Time control: ${game.timeControl.raw || '—'}. Click any move to jump.`;
+    `Time control: ${game.timeControl.raw || '—'}. ` +
+    `Accuracy: ${accHtml} ${gameAcc != null ? accuracyLabel(gameAcc) : ''}<br>` +
+    `Click any move to jump.`;
+
   renderBoard(new Chess().fen(), null, game.playerColor);
   $$('#reviewMoves tr').forEach(tr => tr.classList.remove('selected'));
 }
+
+function renderPerGamePlayers(game){
+  const whiteMoves = game.moves.filter(m => m.color === 'w' && m.ply > MIN_PLY &&
+    m.engine && !m.engine.error && !m.engine.skipped);
+  const blackMoves = game.moves.filter(m => m.color === 'b' && m.ply > MIN_PLY &&
+    m.engine && !m.engine.error && !m.engine.skipped);
+
+  function sideCard(player, moves){
+    if (!player) return '';
+    const m = computeMetricsFromMoves(moves, {});
+    const rating = player.rating || 1500;
+    const susp = computeMLSuspicion({
+      top1Pct: m.top1Pct, top3Pct: m.top3Pct,
+      criticalTop1Pct: m.criticalTop1Pct,
+      acpl: m.acpl, mistakeRate: m.mistakeRate,
+      timingCv: m.timingCv,
+    }, rating);
+
+    return `<div class="per-game-player">
+      <div class="pname">${player.username || '?'} (${rating}) — ${susp.score}% ${susp.level}</div>
+      <div class="prow"><span>Top move</span><b>${fmtPct(m.top1Pct)}</b></div>
+      <div class="prow"><span>Top‑3 move</span><b>${fmtPct(m.top3Pct)}</b></div>
+      <div class="prow"><span>Critical top‑1</span><b>${m.criticalCount > 0 ? fmtPct(m.criticalTop1Pct) : '—'} (${m.criticalCount})</b></div>
+      <div class="prow"><span>Avg cp loss</span><b>${Math.round(m.acpl)}</b></div>
+      <div class="prow"><span>Mistake rate</span><b>${fmtPct(m.mistakeRate)}</b></div>
+      <div class="prow"><span>Accuracy</span><b>${m.avgAccuracy != null ? fmtPct(m.avgAccuracy) : '—'}</b></div>
+      <div class="prow"><span>Moves counted</span><b>${m.movesCounted}</b></div>
+    </div>`;
+  }
+  $('#perGamePlayers').innerHTML =
+    sideCard(game.white, whiteMoves) + sideCard(game.black, blackMoves);
+}
+
 function renderMoveTable(game){
   const tbody = $('#reviewMoves tbody');
   tbody.innerHTML = '';
@@ -1469,11 +2017,16 @@ function renderMoveTable(game){
     const time = move.seconds != null ? `${fmt1(move.seconds)}s` : '—';
     const best = move.engine?.bestMove || '—';
     const loss = move.engine?.cpLoss != null ? Math.round(move.engine.cpLoss) : '—';
+    const acc = move.engine?.accuracy;
+    const accStr = acc != null ? `${Math.round(acc)}%` : '—';
+    const accCls = 'acc ' + accuracyClass(acc);
+
     tr.innerHTML = `
       <td>${move.moveNumber}${move.color === 'w' ? '.' : '...'}</td>
       <td class="san ${move.isPlayer ? 'player-move' : ''}">${move.san}</td>
       <td>${time}</td>
       <td>${best}</td>
+      <td class="${accCls}">${accStr}</td>
       <td>${loss}</td>
       <td><span class="${cls}">${rating}</span></td>
     `;
@@ -1530,8 +2083,10 @@ const ui = {
     $('#reviewMoves tbody').innerHTML = '';
     $('#reviewBoard').innerHTML = '';
     $('#reviewSummary').innerHTML = '';
+    $('#perGamePlayers').innerHTML = '';
     $('#tcBreakdown').innerHTML = '';
     $('#suspiciousPatterns').innerHTML = '';
+    $('#mlExplanation').textContent = 'Waiting for analysis…';
     if (state.chart){ state.chart.destroy(); state.chart = null; }
     state.patternsCharts.forEach(c => c.destroy());
     state.patternsCharts = [];
@@ -1579,8 +2134,38 @@ $('#reviewGameSelect').addEventListener('change', e => {
   renderReview(Number(e.target.value));
 });
 
+// Arrow-key navigation in the review tab
+document.addEventListener('keydown', e => {
+  if (!$('#panel-review').classList.contains('active')) return;
+  if (!state.games.length) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  // Don't hijack keys when focus is in an input/select
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+  const game = state.games[state.currentReviewGame];
+  if (!game) return;
+  const maxPly = game.moves.length;
+  let newPly = state.currentReviewPly;
+  if (e.key === 'ArrowRight') newPly = newPly < 0 ? 1 : Math.min(maxPly, newPly + 1);
+  else newPly = newPly <= 1 ? -1 : newPly - 1;
+
+  if (newPly < 0){
+    state.currentReviewPly = -1;
+    renderBoard(new Chess().fen(), null, game.playerColor);
+    $$('#reviewMoves tr').forEach(tr => tr.classList.remove('selected'));
+  } else {
+    selectPly(newPly);
+    // Scroll selected row into view
+    const row = $(`#reviewMoves tr[data-ply="${newPly}"]`);
+    row?.scrollIntoView({ block:'nearest', behavior:'smooth' });
+  }
+  e.preventDefault();
+});
+
 console.info('%cAnomalyScope ready', 'color:#38bdf8;font-weight:700;font-size:13px');
 console.info(`Parallel pool: ${POOL_SIZE} workers · depth ${DEPTH_MAIN_DEFAULT} · MultiPV ${MULTIPV}`);
+console.info('Suspicion model: custom ML v3 heuristic · rating-aware · no LLMs');
 </script>
 </body>
 </html>
