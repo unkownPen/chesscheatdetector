@@ -345,7 +345,7 @@ td.san.player-move{color:#38bdf8}
   color:#fca5a5;padding:13px 18px;border-radius:12px;
   font-size:13px;box-shadow:var(--shadow);z-index:100;
   opacity:0;pointer-events:none;transition:all .3s;
-  max-width:90vw;
+  max-width:90vw;white-space:pre-line;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.success{border-color:rgba(34,197,94,.4);color:#86efac}
@@ -353,12 +353,6 @@ td.san.player-move{color:#38bdf8}
 /* Footer */
 footer{margin-top:40px;text-align:center;font-size:11.5px;color:#4b5f7a;line-height:1.8}
 footer a{color:#38bdf8;text-decoration:none}
-
-/* Skeleton shimmer for loading */
-.skeleton{
-  background:linear-gradient(90deg,rgba(148,163,184,.06) 25%,rgba(148,163,184,.14) 50%,rgba(148,163,184,.06) 75%);
-  background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;
-}
 
 /* Respect reduced motion */
 @media(prefers-reduced-motion:reduce){
@@ -578,30 +572,21 @@ import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 const CHESS_API = 'https://api.chess.com/pub/player';
 
 /* ------------------------------------------------------------
-   STOCKFISH SOURCE URLS
+   STOCKFISH — LOCAL FILE LOADING
    ------------------------------------------------------------
-   IMPORTANT: We do NOT use cdn.jsdelivr.net/npm/stockfish@…
-   anymore. The npm package ships all five engine flavours
-   (~200 MB total), which exceeds jsDelivr's 150 MB package
-   limit and causes every file to 404 with
-   "Package size exceeded the configured limit of 150 MB".
+   The two files below MUST sit next to index.html:
 
-   Instead we fetch the individual files from:
-     1) GitHub release assets (nmrugg/stockfish.js v19.0.2)
-     2) unpkg (per-file, no package-size limit)
-   Both support CORS, so the WASM binary can be pulled into a
-   Blob and handed to the worker.
+       stockfish-19-lite-single.js     (~21 kB  loader)
+       stockfish-19-lite-single.wasm   (~1.8 MB engine)
+
+   We fetch them with `fetch()` (same-origin), then hand the WASM
+   binary to a Blob worker via `Module.wasmBinary`. This works
+   with plain `http://localhost` — no COOP/COEP headers needed.
    ------------------------------------------------------------ */
 const SF_FILES = {
   liteJs:   'stockfish-19-lite-single.js',
   liteWasm: 'stockfish-19-lite-single.wasm',
-  asmJs:    'stockfish-19-asm.js',
 };
-
-const SF_CDN_BASES = [
-  'https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/',
-  'https://unpkg.com/stockfish@19.0.1/bin/',
-];
 
 const SEARCH_DEPTH       = 12;   // main MultiPV search (requirement: 12–14)
 const SEARCH_DEPTH_AFTER = 10;   // follow-up search for actual-move eval
@@ -717,13 +702,12 @@ async function fetchPlayerGames(username, onPhase) {
       g.rules === 'chess' &&
       ['bullet', 'blitz', 'rapid'].includes(g.time_class)
     );
-    // Newest-first inside each month
     monthly.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
     collected.push(...monthly);
   }
 
   collected.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
-  collected = collected.slice(0, MAX_GAMES).reverse(); // chronological order
+  collected = collected.slice(0, MAX_GAMES).reverse();
 
   if (collected.length === 0) {
     throw new Error('No recent bullet/blitz/rapid standard chess games found.');
@@ -734,12 +718,6 @@ async function fetchPlayerGames(username, onPhase) {
 /* ============================================================
    SECTION 2 — PGN PARSING + CLOCK EXTRACTION
    ============================================================ */
-
-/**
- * Parse a single clock value from a PGN comment.
- * Accepts H:MM:SS, MM:SS, and optional decimals.
- * @returns {number} seconds
- */
 function parseClock(str) {
   const parts = str.split(':').map(Number);
   if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
@@ -747,15 +725,6 @@ function parseClock(str) {
   return Number(str) || 0;
 }
 
-/**
- * Extract every {[%clk …]} comment in order.
- *
- * Chess.com PGNs put one clock comment after every half-move:
- *   1. e4 {[%clk 0:10:00]} e5 {[%clk 0:09:59]} 2. Nf3 …
- *
- * Because the API PGNs contain no variations, the nth clock
- * corresponds to the nth move returned by chess.js history().
- */
 function extractClocks(pgn) {
   const regex = /\{[^}]*\[%clk\s+([0-9:.]+)\][^}]*\}/g;
   const clocks = [];
@@ -764,16 +733,11 @@ function extractClocks(pgn) {
   return clocks;
 }
 
-/**
- * Parse the TimeControl header, e.g. "600+5", "180", "60+1".
- * Daily controls ("1/86400") return { base: null, increment: 0 }
- * so the game is excluded from timing statistics.
- */
 function parseTimeControl(pgn) {
   const m = pgn.match(/\[TimeControl\s+"([^"]+)"\]/i);
   if (!m) return { base: null, increment: 0, raw: null };
   const raw = m[1];
-  if (raw.includes('/')) return { base: null, increment: 0, raw }; // daily
+  if (raw.includes('/')) return { base: null, increment: 0, raw };
   const [baseStr, incStr] = raw.split('+');
   const base = Number(baseStr);
   const increment = incStr ? Number(incStr) : 0;
@@ -784,15 +748,6 @@ function parseTimeControl(pgn) {
   };
 }
 
-/**
- * Convert a chess.js verbose move into our analysis move object.
- *
- * Time-spent formula:
- *   clockBefore = clock remaining before the move (initial base for move 1)
- *   clockAfter  = clock remaining after the move
- *   elapsed     = clockBefore − clockAfter + increment
- * (The increment is added after the move, so it must be added back.)
- */
 function buildMoves(pgn, playerColor) {
   const chess = new Chess();
   chess.loadPgn(pgn, { sloppy: true });
@@ -816,9 +771,9 @@ function buildMoves(pgn, playerColor) {
     return {
       ply: i + 1,
       moveNumber: Math.floor(i / 2) + 1,
-      color: m.color,                 // 'w' | 'b'
+      color: m.color,
       san: m.san,
-      lan: m.lan,                     // UCI, e.g. e2e4
+      lan: m.lan,
       from: m.from,
       to: m.to,
       flags: m.flags,
@@ -828,7 +783,7 @@ function buildMoves(pgn, playerColor) {
       clockAfter,
       seconds,
       isPlayer: m.color === playerColor,
-      engine: null,                   // filled during analysis
+      engine: null,
     };
   });
 }
@@ -853,47 +808,38 @@ function parseGame(rawGame, username) {
 /* ============================================================
    SECTION 3 — STOCKFISH UCI ENGINE IN A WEB WORKER
    ============================================================
-   WHY A BLOB WORKER?
-   Browsers forbid `new Worker("https://other-origin/engine.js")`
-   for security. Both GitHub release assets and unpkg serve with
-   CORS headers, but the Worker constructor still requires a
-   same-origin script.
-
-   Workaround:
-   1. fetch() the loader JS and the WASM binary (CORS allowed).
+   BLOB WORKER + LOCAL FILES
+   ------------------------------------------------------------
+   1. fetch() both local files (same-origin) → JS text + WASM ArrayBuffer.
    2. Create a Blob worker that:
         - receives the WASM ArrayBuffer via postMessage,
         - sets `self.Module = { wasmBinary }`,
-        - calls importScripts() on a Blob URL of the loader.
-   3. Emscripten's generated loader sees Module.wasmBinary and
-      skips its own fetch, so the relative .wasm path problem
-      disappears.
-   4. The Blob worker is same-origin (blob: inherits origin), so
-      the Worker constructor accepts it.
-
-   The engine then speaks UCI over postMessage, exactly like the
-   README example: worker.postMessage("uci"), etc.
+        - calls importScripts() on a Blob URL of the loader JS.
+   3. Emscripten sees Module.wasmBinary and skips its own fetch.
+   4. The engine speaks UCI over postMessage: `uci`, `position fen …`,
+      `go depth 12`, etc.
    ============================================================ */
 
-/**
- * Try each CDN base until one returns a successful response.
- * Returns the Response object (still unread).
- */
-async function fetchFirstOk(filename) {
-  const errors = [];
-  for (const base of SF_CDN_BASES) {
-    const url = base + filename;
-    try {
-      const res = await fetch(url, { mode: 'cors' });
-      if (res.ok) return { res, url };
-      errors.push(`HTTP ${res.status} @ ${url}`);
-    } catch (err) {
-      errors.push(`${err.message} @ ${url}`);
-    }
+/** Fetch a local file, throwing a helpful error if it's missing. */
+async function fetchLocal(filename) {
+  const url = './' + filename;
+  let res;
+  try {
+    res = await fetch(url, { cache: 'no-store' });
+  } catch (err) {
+    throw new Error(
+      `Could not fetch "${filename}" from "${url}".\n` +
+      `Make sure the file is in the same folder as index.html and that you are serving the page over http:// (not file://).\n` +
+      `Original error: ${err.message}`
+    );
   }
-  throw new Error(
-    `Could not download ${filename}. Tried:\n` + errors.join('\n')
-  );
+  if (!res.ok) {
+    throw new Error(
+      `HTTP ${res.status} while fetching "${filename}" from "${url}".\n` +
+      `Check that the file exists, is named exactly "${filename}", and is in the same folder as index.html.`
+    );
+  }
+  return { res, url };
 }
 
 class UCIEngine {
@@ -909,7 +855,6 @@ class UCIEngine {
       const line = typeof ev.data === 'string' ? ev.data : String(ev.data ?? '');
       this.infoLines.push(line);
 
-      // Every UCI search ends with a `bestmove` line.
       if (/\bbestmove\b/.test(line)) {
         const result = this._parseSearch(this.infoLines);
         this.infoLines = [];
@@ -923,7 +868,6 @@ class UCIEngine {
         }
       }
 
-      // Notify waiters (uciok / readyok / custom)
       for (const fn of [...this.listeners]) fn(line);
     };
   }
@@ -954,20 +898,12 @@ class UCIEngine {
     this.send('uci');
     await this.waitForLine(l => l.includes('uciok'), 60000);
 
-    // Single-threaded build ignores Threads, but the option is harmless.
     this.send('setoption name Hash value 32');
     this.send('setoption name Threads value 1');
     this.send('isready');
     await this.waitForLine(l => l.includes('readyok'), 15000);
   }
 
-  /**
-   * Run one UCI search.
-   * @param {string} fen
-   * @param {number} depth
-   * @param {number} multiPV
-   * @returns {Promise<{pvMap: Map, bestMove: string|null, lines: string[]}>}
-   */
   search(fen, depth, multiPV = MULTIPV) {
     if (this.searching) {
       return Promise.reject(new Error('Engine is already searching'));
@@ -989,22 +925,17 @@ class UCIEngine {
     });
   }
 
-  /**
-   * Parse `info ... multipv N score cp X ... pv e2e4 ...` lines.
-   */
   _parseSearch(lines) {
     const pvMap = new Map();
     let bestMove = null;
 
     for (const line of lines) {
-      // Example:
-      // info depth 12 seldepth 18 multipv 1 score cp 34 nodes 12345 nps 99999 pv e2e4 e7e5 ...
       const m = line.match(/multipv (\d+).*?score (cp|mate) (-?\d+).*?pv (\S+)/);
       if (m) {
         pvMap.set(Number(m[1]), {
           scoreType: m[2],
           score: Number(m[3]),
-          move: m[4],           // first move of the principal variation, UCI
+          move: m[4],
         });
       }
       const bm = line.match(/bestmove (\S+)/);
@@ -1019,14 +950,14 @@ class UCIEngine {
 }
 
 /**
- * Build the Blob worker that loads Stockfish.
+ * Boot Stockfish from the two local files next to index.html.
  * Returns a ready UCIEngine after `uciok`.
  */
 async function createStockfishEngine(onPhase) {
-  onPhase?.('Downloading Stockfish WASM…');
+  onPhase?.('Loading local Stockfish files…');
   const [jsInfo, wasmInfo] = await Promise.all([
-    fetchFirstOk(SF_FILES.liteJs),
-    fetchFirstOk(SF_FILES.liteWasm),
+    fetchLocal(SF_FILES.liteJs),
+    fetchLocal(SF_FILES.liteWasm),
   ]);
 
   console.info(`[Stockfish] loader ← ${jsInfo.url}`);
@@ -1035,20 +966,31 @@ async function createStockfishEngine(onPhase) {
   const jsText = await jsInfo.res.text();
   const wasmBuf = await wasmInfo.res.arrayBuffer();
 
+  console.info(
+    `[Stockfish] sizes: loader ${(jsText.length / 1024).toFixed(1)} kB, ` +
+    `wasm ${(wasmBuf.byteLength / 1024 / 1024).toFixed(2)} MB`
+  );
+
+  // Sanity check: full engine wasm is ~40 MB; lite-single is ~1.8 MB.
+  if (wasmBuf.byteLength > 5 * 1024 * 1024) {
+    throw new Error(
+      `The WASM file is ${(wasmBuf.byteLength / 1024 / 1024).toFixed(1)} MB — ` +
+      `that looks like the FULL engine, not the lite-single build. ` +
+      `Download "stockfish-19-lite-single.wasm" (~1.8 MB) instead.`
+    );
+  }
+
   // Blob URL for the loader JS (same-origin to the page).
   const jsBlobUrl = URL.createObjectURL(
     new Blob([jsText], { type: 'application/javascript' })
   );
 
-  // The mini bootstrapper. It runs before the engine loader.
+  // Bootstrapper: receives WASM, sets Module.wasmBinary, then loads the JS.
   const bootCode = `
     self.onmessage = function (e) {
       if (e.data && e.data.type === 'init') {
-        // Emscripten loader will pick this up and skip fetching the .wasm.
         self.Module = { wasmBinary: e.data.wasm };
         importScripts(e.data.jsUrl);
-        // After importScripts returns, the engine has installed its own
-        // onmessage handler and is ready for UCI commands.
         self.postMessage('__SF_BOOTED__');
       }
     };
@@ -1071,7 +1013,6 @@ async function createStockfishEngine(onPhase) {
       }
     };
     worker.addEventListener('message', handler);
-    // Transfer the WASM ArrayBuffer to avoid a copy.
     worker.postMessage({ type: 'init', wasm: wasmBuf, jsUrl: jsBlobUrl }, [wasmBuf]);
   });
 
@@ -1081,63 +1022,20 @@ async function createStockfishEngine(onPhase) {
   return engine;
 }
 
-/**
- * Fallback: pure asm.js engine (self-contained, slower but works
- * even if WASM is unavailable). Not normally used.
- */
-async function createAsmEngine(onPhase) {
-  onPhase?.('WASM unavailable — downloading ASM engine (slow)…');
-  const info = await fetchFirstOk(SF_FILES.asmJs);
-  console.info(`[Stockfish] asm ← ${info.url}`);
-
-  const text = await info.res.text();
-  const blobUrl = URL.createObjectURL(new Blob([text], { type: 'application/javascript' }));
-
-  const bootCode = `importScripts(${JSON.stringify(blobUrl)}); self.postMessage('__SF_BOOTED__');`;
-  const worker = new Worker(
-    URL.createObjectURL(new Blob([bootCode], { type: 'application/javascript' }))
-  );
-
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('ASM engine boot timeout')), 60000);
-    const handler = (ev) => {
-      if (ev.data === '__SF_BOOTED__') {
-        clearTimeout(timer);
-        worker.removeEventListener('message', handler);
-        resolve();
-      }
-    };
-    worker.addEventListener('message', handler);
-  });
-
-  const engine = new UCIEngine(worker);
-  await engine.init();
-  return engine;
-}
-
 async function getEngine(onPhase) {
-  try {
-    return await createStockfishEngine(onPhase);
-  } catch (err) {
-    console.warn('WASM engine failed, trying ASM fallback:', err);
-    return createAsmEngine(onPhase);
-  }
+  return createStockfishEngine(onPhase);
 }
 
 /* ============================================================
    SECTION 4 — ANALYSIS PIPELINE
    ============================================================ */
-
-/** Convert a UCI score to centipawns. Mate is mapped to ±10000. */
 function scoreToCp(pv) {
   if (!pv) return null;
   if (pv.scoreType === 'cp') return pv.score;
-  // mate N: positive = side-to-move mates in N
   const n = Math.abs(pv.score);
   return pv.score > 0 ? 10000 - n * 100 : -10000 + n * 100;
 }
 
-/** Human-readable move rating based on centipawn loss. */
 function rateMove(cpLoss, isBest) {
   if (cpLoss == null) return '—';
   if (isBest) return 'Best';
@@ -1148,21 +1046,6 @@ function rateMove(cpLoss, isBest) {
   return 'Blunder';
 }
 
-/**
- * Analyze one game: for every player move after ply 16,
- * run a MultiPV search on the position BEFORE the move.
- *
- * Top-1 rule:
- *   A move counts as an engine match only if it is the #1
- *   engine move AND the position is NOT forced. "Forced" means
- *   the second-best move is more than 200 cp worse, or there is
- *   no second PV (only move / mate).
- *
- * ACPL:
- *   If the actual move appears in the top-5 PVs, use its score.
- *   Otherwise evaluate the position AFTER the move and negate
- *   (opponent's perspective → player's perspective).
- */
 async function analyzeGame(engine, game, onMoveDone, onSearchStart) {
   const playerMoves = game.moves.filter(
     m => m.isPlayer && m.ply > MIN_PLY
@@ -1172,7 +1055,6 @@ async function analyzeGame(engine, game, onMoveDone, onSearchStart) {
   for (const move of playerMoves) {
     if (state.cancelled) throw new Error('Analysis cancelled');
 
-    // Detect positions with only one legal move — no point searching.
     const probe = new Chess(move.fenBefore);
     const legal = probe.moves({ verbose: true });
     if (legal.length <= 1) {
@@ -1199,7 +1081,6 @@ async function analyzeGame(engine, game, onMoveDone, onSearchStart) {
       const bestScore = scoreToCp(pv1);
       const secondScore = scoreToCp(pv2);
 
-      // Find the actual move among the MultiPV suggestions.
       let actualPv = null;
       for (const [, data] of res.pvMap) {
         if (data.move === move.lan) {
@@ -1212,8 +1093,6 @@ async function analyzeGame(engine, game, onMoveDone, onSearchStart) {
       if (actualPv) {
         actualScore = scoreToCp(actualPv);
       } else {
-        // The actual move is outside the top-5. Evaluate the resulting
-        // position from the opponent's point of view and negate it.
         try {
           const after = await engine.search(move.fenAfter, SEARCH_DEPTH_AFTER, 1);
           const afterPv = after.pvMap.get(1);
@@ -1229,7 +1108,6 @@ async function analyzeGame(engine, game, onMoveDone, onSearchStart) {
           ? clamp(bestScore - actualScore, 0, 1000)
           : null;
 
-      // Forced if there is no second PV, or the gap is > 200 cp.
       const forced =
         secondScore == null ||
         (bestScore != null && secondScore != null && bestScore - secondScore > 200);
@@ -1261,9 +1139,6 @@ async function analyzeGame(engine, game, onMoveDone, onSearchStart) {
   }
 }
 
-/**
- * Full pipeline: fetch → parse → engine → analyze all games.
- */
 async function runAnalysis(username, ui) {
   state.cancelled = false;
   state.analyzing = true;
@@ -1271,13 +1146,11 @@ async function runAnalysis(username, ui) {
   state.stats = null;
   state.risk = null;
 
-  // Destroy any previous chart.
   if (state.chart) {
     state.chart.destroy();
     state.chart = null;
   }
 
-  // Reset UI.
   ui.reset();
   showProgress(true);
   setProgress(1, 'Starting…', 'Contacting Chess.com API');
@@ -1302,7 +1175,6 @@ async function runAnalysis(username, ui) {
 
     if (games.length === 0) throw new Error('No parsable standard games found.');
 
-    // Count player moves to be analyzed (for progress).
     const totalMoves = games.reduce(
       (n, g) => n + g.moves.filter(m => m.isPlayer && m.ply > MIN_PLY).length,
       0
@@ -1314,7 +1186,7 @@ async function runAnalysis(username, ui) {
     state.games = games;
 
     // ---- 2. Boot Stockfish --------------------------------------------
-    setProgress(10, 'Loading Stockfish 19…', 'Single-threaded WASM · no special headers');
+    setProgress(10, 'Loading Stockfish 19…', 'Local lite-single WASM');
     const engine = await getEngine((msg) => {
       setProgress(12, msg, 'Preparing engine');
     });
@@ -1324,7 +1196,7 @@ async function runAnalysis(username, ui) {
     // ---- 3. Analyze ---------------------------------------------------
     let analyzed = 0;
     const basePct = 15;
-    const spanPct = 84; // 15 → 99
+    const spanPct = 84;
 
     for (let gi = 0; gi < games.length; gi++) {
       if (state.cancelled) throw new Error('Analysis cancelled');
@@ -1344,7 +1216,6 @@ async function runAnalysis(username, ui) {
           );
         },
         (move) => {
-          // Just before a search starts — keep the label fresh.
           $('#progressSub').textContent =
             `${gLabel} · searching ${move.fenBefore.split(' ')[0]} at depth ${SEARCH_DEPTH}`;
         }
@@ -1423,27 +1294,15 @@ function computeStats(games) {
   };
 }
 
-/**
- * Heuristic 0–100 risk score.
- * Accuracy component (70%): high Top-1 + low ACPL.
- * Timing component  (30%): low coefficient of variation + fast average.
- *
- * These thresholds are intentionally conservative. The output is
- * a conversation starter, not a verdict.
- */
 function computeRisk(stats) {
   const { top1Pct, acpl, avgSeconds, sdSeconds } = stats;
 
-  // Accuracy: Top-1 40% → 0 risk, 80% → 100 risk
   const top1Risk = clamp((top1Pct - 40) / 40, 0, 1) * 100;
-  // ACPL 60 → 0 risk, 10 → 100 risk
   const acplRisk = clamp((60 - acpl) / 50, 0, 1) * 100;
   const accuracyRisk = top1Risk * 0.5 + acplRisk * 0.5;
 
-  // Timing uniformity: CV 0.4 → 0 risk, 0.1 → 100 risk
   const cv = avgSeconds > 0 ? sdSeconds / avgSeconds : 1;
   const timeRisk = clamp((0.4 - cv) / 0.3, 0, 1) * 100;
-  // Fast average: 10s → 0 risk, 2s → 100 risk
   const speedRisk = clamp((10 - avgSeconds) / 8, 0, 1) * 100;
   const timingRisk = timeRisk * 0.6 + speedRisk * 0.4;
 
@@ -1465,12 +1324,10 @@ function renderDashboard(stats, risk) {
   dash.classList.add('show');
   $('#hero').style.display = 'none';
 
-  // ---- Risk gauge ------------------------------------------------------
-  const circumference = 2 * Math.PI * 52; // 326.7
+  const circumference = 2 * Math.PI * 52;
   const gauge = $('#gaugeFg');
   gauge.style.stroke = risk.color;
   gauge.style.strokeDasharray = `${circumference}`;
-  // Animate from full offset to target after a frame.
   gauge.style.strokeDashoffset = `${circumference}`;
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
@@ -1500,7 +1357,6 @@ function renderDashboard(stats, risk) {
       'The combination of very high engine agreement and low timing variance is unusual. This is a statistical flag, not proof — inspect individual games and context.';
   }
 
-  // ---- Stat cards ------------------------------------------------------
   animateValue($('#statTop1'), stats.top1Pct, 900, v => fmtPct(v));
   $('#statTop1Sub').textContent =
     `${stats.top1Matches} of ${stats.eligibleCount} eligible moves · excluding forced recaptures`;
@@ -1518,16 +1374,12 @@ function renderDashboard(stats, risk) {
     `CV = ${fmt1(cv * 100)}% · ` +
     (cv < 0.3 ? 'unusually uniform' : cv < 0.6 ? 'moderately varied' : 'naturally varied');
 
-  // ---- Legend ----------------------------------------------------------
   const legend = $('#chartLegend');
   legend.innerHTML = PALETTE.slice(0, Math.min(8, stats.gameCount)).map((c, i) =>
     `<span><i class="legend-dot" style="background:${c}"></i>Game ${i + 1}</span>`
   ).join('');
 
-  // ---- Chart -----------------------------------------------------------
   renderChart(state.games, stats);
-
-  // ---- Review selector -------------------------------------------------
   populateReviewSelect(state.games);
   renderReview(0);
 }
@@ -1685,9 +1537,7 @@ function renderReview(gameIndex) {
     `Time control: ${game.timeControl.raw || '—'}. ` +
     `Click any move to jump to the position.`;
 
-  // Start from the initial position.
   renderBoard(new Chess().fen(), null, game.playerColor);
-  // Highlight the first row? None selected initially.
   $$('#reviewMoves tr').forEach(tr => tr.classList.remove('selected'));
 }
 
@@ -1735,15 +1585,9 @@ function selectPly(ply) {
   });
 }
 
-/**
- * Render an 8×8 board from a FEN.
- * @param {string} fen
- * @param {{from:string,to:string}|null} lastMove
- * @param {'w'|'b'} orientation
- */
 function renderBoard(fen, lastMove, orientation) {
   const chess = new Chess(fen);
-  const board = chess.board(); // [rank8…rank1][file a…h]
+  const board = chess.board();
   const container = $('#reviewBoard');
   container.innerHTML = '';
 
@@ -1752,7 +1596,6 @@ function renderBoard(fen, lastMove, orientation) {
 
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
-      // For black orientation, display board[7-r][7-c] at visual (r,c).
       const boardRow = orientation === 'b' ? board[7 - r] : board[r];
       const boardCol = orientation === 'b' ? 7 - c : c;
       const piece = boardRow[boardCol];
@@ -1813,15 +1656,12 @@ async function startAnalysis() {
   await runAnalysis(username, ui);
 }
 
-// Analyze button
 $('#analyzeBtn').addEventListener('click', startAnalysis);
 
-// Enter key
 $('#usernameInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') startAnalysis();
 });
 
-// Sample chips
 $$('.sample').forEach(btn => {
   btn.addEventListener('click', () => {
     $('#usernameInput').value = btn.dataset.user;
@@ -1829,7 +1669,6 @@ $$('.sample').forEach(btn => {
   });
 });
 
-// Cancel
 $('#cancelBtn').addEventListener('click', () => {
   if (!state.analyzing) return;
   state.cancelled = true;
@@ -1842,7 +1681,6 @@ $('#cancelBtn').addEventListener('click', () => {
   toast('Analysis cancelled.');
 });
 
-// Tabs
 $$('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     $$('.tab').forEach(t => t.classList.remove('active'));
@@ -1851,14 +1689,12 @@ $$('.tab').forEach(tab => {
     const target = tab.dataset.tab === 'report' ? 'panel-report' : 'panel-review';
     $('#' + target).classList.add('active');
 
-    // Re-render the board when switching to review (in case it was hidden).
     if (tab.dataset.tab === 'review' && state.games.length) {
       renderReview(state.currentReviewGame);
     }
   });
 });
 
-// Review game selector
 $('#reviewGameSelect').addEventListener('change', (e) => {
   renderReview(Number(e.target.value));
 });
@@ -1871,7 +1707,7 @@ console.info(
   'color:#38bdf8;font-weight:700;font-size:13px'
 );
 console.info(
-  'Stockfish 19 lite single-threaded · depth 12 · MultiPV 5 · client-side only'
+  'Stockfish 19 lite-single · local files · depth 12 · MultiPV 5 · client-side only'
 );
 </script>
 </body>
