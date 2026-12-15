@@ -399,12 +399,12 @@ footer a{color:#38bdf8;text-decoration:none}
     <h2>Does their play look too&nbsp;engine&#8209;like?</h2>
     <p>
       Fetches a player's recent public Chess.com games, replays every position through Stockfish in your browser,
-      and measures engine‑match rate, centipawn loss, and move‑time uniformity. 
+      and measures engine‑match rate, centipawn loss, and move‑time uniformity.
       Everything runs locally — no backend, no uploads.
     </p>
     <div class="pill-row">
       <span class="pill">⚡ Stockfish 19 WASM (single‑threaded)</span>
-      <span class="pill">🧠 Depth 12–13 MultiPV</span>
+      <span class="pill">🧠 Depth 12 MultiPV 5</span>
       <span class="pill">⏱ PGN %clk timing analysis</span>
       <span class="pill">📊 Chart.js move‑time chart</span>
       <span class="pill">♟ Move‑by‑move game review</span>
@@ -577,14 +577,31 @@ import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
    ------------------------------------------------------------ */
 const CHESS_API = 'https://api.chess.com/pub/player';
 
-// Stockfish 19 npm package on jsDelivr.
-// The single-threaded lite build needs NO SharedArrayBuffer and
-// NO cross-origin-isolation headers.
-const SF_VERSION   = '19.0.1';
-const SF_BASE      = `https://cdn.jsdelivr.net/npm/stockfish@${SF_VERSION}/`;
-const SF_LITE_JS   = SF_BASE + 'stockfish-19-lite-single.js';
-const SF_LITE_WASM = SF_BASE + 'stockfish-19-lite-single.wasm';
-const SF_ASM_JS    = SF_BASE + 'stockfish-19-asm.js';
+/* ------------------------------------------------------------
+   STOCKFISH SOURCE URLS
+   ------------------------------------------------------------
+   IMPORTANT: We do NOT use cdn.jsdelivr.net/npm/stockfish@…
+   anymore. The npm package ships all five engine flavours
+   (~200 MB total), which exceeds jsDelivr's 150 MB package
+   limit and causes every file to 404 with
+   "Package size exceeded the configured limit of 150 MB".
+
+   Instead we fetch the individual files from:
+     1) GitHub release assets (nmrugg/stockfish.js v19.0.2)
+     2) unpkg (per-file, no package-size limit)
+   Both support CORS, so the WASM binary can be pulled into a
+   Blob and handed to the worker.
+   ------------------------------------------------------------ */
+const SF_FILES = {
+  liteJs:   'stockfish-19-lite-single.js',
+  liteWasm: 'stockfish-19-lite-single.wasm',
+  asmJs:    'stockfish-19-asm.js',
+};
+
+const SF_CDN_BASES = [
+  'https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/',
+  'https://unpkg.com/stockfish@19.0.1/bin/',
+];
 
 const SEARCH_DEPTH       = 12;   // main MultiPV search (requirement: 12–14)
 const SEARCH_DEPTH_AFTER = 10;   // follow-up search for actual-move eval
@@ -738,8 +755,6 @@ function parseClock(str) {
  *
  * Because the API PGNs contain no variations, the nth clock
  * corresponds to the nth move returned by chess.js history().
- * If a PGN ever contains nested comments we still match the
- * clock token specifically, so other comments are ignored.
  */
 function extractClocks(pgn) {
   const regex = /\{[^}]*\[%clk\s+([0-9:.]+)\][^}]*\}/g;
@@ -840,9 +855,9 @@ function parseGame(rawGame, username) {
    ============================================================
    WHY A BLOB WORKER?
    Browsers forbid `new Worker("https://other-origin/engine.js")`
-   for security. jsDelivr serves both the JS loader and the WASM
-   file with CORS headers, but the Worker constructor still
-   requires a same-origin script.
+   for security. Both GitHub release assets and unpkg serve with
+   CORS headers, but the Worker constructor still requires a
+   same-origin script.
 
    Workaround:
    1. fetch() the loader JS and the WASM binary (CORS allowed).
@@ -859,6 +874,27 @@ function parseGame(rawGame, username) {
    The engine then speaks UCI over postMessage, exactly like the
    README example: worker.postMessage("uci"), etc.
    ============================================================ */
+
+/**
+ * Try each CDN base until one returns a successful response.
+ * Returns the Response object (still unread).
+ */
+async function fetchFirstOk(filename) {
+  const errors = [];
+  for (const base of SF_CDN_BASES) {
+    const url = base + filename;
+    try {
+      const res = await fetch(url, { mode: 'cors' });
+      if (res.ok) return { res, url };
+      errors.push(`HTTP ${res.status} @ ${url}`);
+    } catch (err) {
+      errors.push(`${err.message} @ ${url}`);
+    }
+  }
+  throw new Error(
+    `Could not download ${filename}. Tried:\n` + errors.join('\n')
+  );
+}
 
 class UCIEngine {
   constructor(worker) {
@@ -988,16 +1024,16 @@ class UCIEngine {
  */
 async function createStockfishEngine(onPhase) {
   onPhase?.('Downloading Stockfish WASM…');
-  const [jsRes, wasmRes] = await Promise.all([
-    fetch(SF_LITE_JS),
-    fetch(SF_LITE_WASM),
+  const [jsInfo, wasmInfo] = await Promise.all([
+    fetchFirstOk(SF_FILES.liteJs),
+    fetchFirstOk(SF_FILES.liteWasm),
   ]);
-  if (!jsRes.ok || !wasmRes.ok) {
-    throw new Error('Could not download Stockfish from jsDelivr.');
-  }
 
-  const jsText = await jsRes.text();
-  const wasmBuf = await wasmRes.arrayBuffer();
+  console.info(`[Stockfish] loader ← ${jsInfo.url}`);
+  console.info(`[Stockfish] wasm   ← ${wasmInfo.url}`);
+
+  const jsText = await jsInfo.res.text();
+  const wasmBuf = await wasmInfo.res.arrayBuffer();
 
   // Blob URL for the loader JS (same-origin to the page).
   const jsBlobUrl = URL.createObjectURL(
@@ -1051,9 +1087,10 @@ async function createStockfishEngine(onPhase) {
  */
 async function createAsmEngine(onPhase) {
   onPhase?.('WASM unavailable — downloading ASM engine (slow)…');
-  const res = await fetch(SF_ASM_JS);
-  if (!res.ok) throw new Error('Could not download ASM Stockfish.');
-  const text = await res.text();
+  const info = await fetchFirstOk(SF_FILES.asmJs);
+  console.info(`[Stockfish] asm ← ${info.url}`);
+
+  const text = await info.res.text();
   const blobUrl = URL.createObjectURL(new Blob([text], { type: 'application/javascript' }));
 
   const bootCode = `importScripts(${JSON.stringify(blobUrl)}); self.postMessage('__SF_BOOTED__');`;
