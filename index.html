@@ -7,7 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.js"></script>
 <style>
 :root{
-  --bg:#070b14;--panel:#0e1624;--panel-2:#111c2e;--border:rgba(148,163,184,.14);
+  --bg:#070b14;--panel:#0e1624;--border:rgba(148,163,184,.14);
   --text:#e6edf7;--muted:#8fa3bf;--accent:#38bdf8;--accent-2:#818cf8;
   --green:#22c55e;--yellow:#facc15;--orange:#fb923c;--red:#ef4444;
   --radius:16px;--shadow:0 20px 50px rgba(0,0,0,.45);
@@ -49,10 +49,15 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 
 .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);
   padding:9px 14px;border-radius:10px;cursor:pointer;font-size:12.5px;transition:all .2s}
 .btn-ghost:hover{color:var(--text);border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.07)}
-.samples{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.samples{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;align-items:center}
 .sample{font-size:11.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);
   background:rgba(56,189,248,.06);color:var(--muted);cursor:pointer;transition:all .2s}
 .sample:hover{color:#38bdf8;border-color:rgba(56,189,248,.5);transform:translateY(-1px)}
+.settings-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.settings-row label{display:flex;align-items:center;gap:6px}
+.settings-row select{background:rgba(7,11,20,.7);color:var(--text);border:1px solid var(--border);
+  border-radius:8px;padding:4px 8px;font-size:12px;outline:none;cursor:pointer}
+.settings-row select:focus{border-color:rgba(56,189,248,.6)}
 .hero{text-align:center;padding:38px 20px 30px;animation:fadeUp .6s ease both}
 .hero h2{font-size:clamp(26px,4vw,42px);margin:0 0 12px;line-height:1.1;
   background:linear-gradient(120deg,#e6edf7 10%,#38bdf8 55%,#818cf8 90%);
@@ -78,8 +83,12 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 
   background:linear-gradient(90deg,#38bdf8,#818cf8,#22c55e);background-size:200% 100%;
   animation:shimmer 1.8s linear infinite;transition:width .35s cubic-bezier(.2,.8,.2,1);position:relative}
 @keyframes shimmer{to{background-position:-200% 0}}
-.progress-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
-.progress-sub{font-size:11.5px;color:#5f7390}
+.progress-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap}
+.progress-sub{font-size:11.5px;color:#5f7390;flex:1;min-width:200px}
+.worker-pips{display:flex;gap:4px}
+.worker-pip{width:10px;height:10px;border-radius:50%;background:rgba(56,189,248,.2);
+  border:1px solid rgba(56,189,248,.4);transition:all .2s}
+.worker-pip.active{background:#38bdf8;box-shadow:0 0 8px rgba(56,189,248,.8)}
 .dashboard{display:none;animation:fadeUp .5s ease both}.dashboard.show{display:block}
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px}
 .card{background:linear-gradient(180deg,rgba(17,28,46,.9),rgba(14,22,36,.72));
@@ -120,7 +129,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 
 .legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
 .chart-wrap{position:relative;height:300px}@media(max-width:720px){.chart-wrap{height:240px}}
 .tabs{display:flex;gap:6px;margin-bottom:14px;background:rgba(7,11,20,.55);padding:5px;
-  border-radius:12px;border:1px solid var(--border);width:max-content;max-width:100%}
+  border-radius:12px;border:1px solid var(--border);width:max-content;max-width:100%;flex-wrap:wrap}
 .tab{padding:9px 17px;border-radius:9px;border:none;background:transparent;color:var(--muted);
   font-size:12.5px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
 .tab.active{background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(99,102,241,.18));
@@ -180,6 +189,17 @@ td.san.player-move{color:#38bdf8}
 .toast.success{border-color:rgba(34,197,94,.4);color:#86efac}
 footer{margin-top:40px;text-align:center;font-size:11.5px;color:#4b5f7a;line-height:1.8}
 footer a{color:#38bdf8;text-decoration:none}
+.patterns-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.patterns-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:16px}
+.patterns-charts .chart-wrap{height:260px}
+.tc-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.tc-table th{text-align:left;padding:9px 10px;color:var(--muted);font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--border)}
+.tc-table td{padding:9px 10px;border-bottom:1px solid rgba(148,163,184,.07);font-variant-numeric:tabular-nums}
+.pattern-list{list-style:none;padding:0;margin:8px 0 0}
+.pattern-list li{padding:10px 12px;margin-bottom:8px;border-radius:10px;
+  background:rgba(250,204,21,.06);border:1px solid rgba(250,204,21,.2);font-size:12.5px;color:#cbb97a;line-height:1.5}
+.pattern-list li.none{background:rgba(34,197,94,.06);border-color:rgba(34,197,94,.2);color:#86efac}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
     transition-duration:.01ms!important}
@@ -200,11 +220,27 @@ footer a{color:#38bdf8;text-decoration:none}
         <button class="btn" id="analyzeBtn">Analyze</button>
       </div>
       <div class="samples">
-        <span style="font-size:11px;color:#5f7390;align-self:center">Try:</span>
+        <span style="font-size:11px;color:#5f7390">Try:</span>
         <button class="sample" data-user="hikaru">hikaru</button>
         <button class="sample" data-user="magnuscarlsen">magnuscarlsen</button>
         <button class="sample" data-user="gothamchess">gothamchess</button>
         <button class="sample" data-user="erik">erik</button>
+      </div>
+      <div class="settings-row">
+        <label>Games:
+          <select id="maxGamesSelect">
+            <option value="12">Last 12</option>
+            <option value="30" selected>Last 30</option>
+            <option value="60">Last 60</option>
+          </select>
+        </label>
+        <label>Engine:
+          <select id="depthSelect">
+            <option value="8">Depth 8 (fast)</option>
+            <option value="10" selected>Depth 10 (balanced)</option>
+            <option value="12">Depth 12 (accurate)</option>
+          </select>
+        </label>
       </div>
     </div>
   </header>
@@ -217,10 +253,10 @@ footer a{color:#38bdf8;text-decoration:none}
       Everything runs locally — no backend, no uploads.
     </p>
     <div class="pill-row">
-      <span class="pill">⚡ Stockfish 19 WASM (single‑threaded)</span>
-      <span class="pill">🧠 Depth 12 MultiPV 5</span>
+      <span class="pill">⚡ Parallel Stockfish 19 workers</span>
+      <span class="pill">🧠 Depth 10 MultiPV 3</span>
       <span class="pill">⏱ PGN %clk timing analysis</span>
-      <span class="pill">📊 Chart.js move‑time chart</span>
+      <span class="pill">📊 Pattern detection</span>
       <span class="pill">♟ Move‑by‑move game review</span>
     </div>
   </section>
@@ -233,6 +269,7 @@ footer a{color:#38bdf8;text-decoration:none}
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <div class="progress-foot">
       <span class="progress-sub" id="progressSub">Preparing analysis pipeline</span>
+      <div class="worker-pips" id="workerPips"></div>
       <button class="btn-ghost" id="cancelBtn">Cancel</button>
     </div>
   </section>
@@ -254,27 +291,28 @@ footer a{color:#38bdf8;text-decoration:none}
           <h3>Overall Anomaly Risk</h3>
           <p id="riskCopy">Statistical consistency of accuracy and move timing across the sampled games.</p>
           <div class="risk-tags">
-            <span class="risk-tag">Accuracy component <b id="tagAcc">—</b></span>
-            <span class="risk-tag">Timing component <b id="tagTime">—</b></span>
+            <span class="risk-tag">Accuracy <b id="tagAcc">—</b></span>
+            <span class="risk-tag">Timing <b id="tagTime">—</b></span>
             <span class="risk-tag">Games <b id="tagGames">—</b></span>
-            <span class="risk-tag">Moves sampled <b id="tagMoves">—</b></span>
+            <span class="risk-tag">Moves <b id="tagMoves">—</b></span>
+            <span class="risk-tag">Elapsed <b id="tagElapsed">—</b></span>
           </div>
         </div>
       </div>
       <div class="card">
         <div class="card-label">Top‑1 Engine Match</div>
         <div class="card-value accent" id="statTop1">—</div>
-        <div class="card-sub" id="statTop1Sub">Excluding forced recaptures (&gt;200 cp gap)</div>
+        <div class="card-sub" id="statTop1Sub">Excluding forced recaptures</div>
       </div>
       <div class="card">
         <div class="card-label">Average Centipawn Loss</div>
         <div class="card-value" id="statACPL">—</div>
-        <div class="card-sub">Lower is more accurate; &lt;20 is elite</div>
+        <div class="card-sub">Lower is better; &lt;20 is elite</div>
       </div>
       <div class="card">
         <div class="card-label">Avg Move Time</div>
         <div class="card-value" id="statAvgTime">—</div>
-        <div class="card-sub">Seconds per player move, from PGN clocks</div>
+        <div class="card-sub">Seconds per player move</div>
       </div>
       <div class="card">
         <div class="card-label">Move Time Std. Dev.</div>
@@ -292,6 +330,7 @@ footer a{color:#38bdf8;text-decoration:none}
 
     <div class="tabs" role="tablist">
       <button class="tab active" data-tab="report" role="tab">📋 Report</button>
+      <button class="tab" data-tab="patterns" role="tab">📈 Patterns</button>
       <button class="tab" data-tab="review" role="tab">♟ Game Review</button>
     </div>
 
@@ -305,10 +344,58 @@ footer a{color:#38bdf8;text-decoration:none}
         </div>
         <div class="disclaimer" style="border-color:rgba(56,189,248,.22);background:rgba(56,189,248,.04);color:#93c5fd">
           <b>Method summary.</b> Top‑1 match excludes positions where the second‑best engine move is more than
-          200&nbsp;cp worse (forced recaptures / only‑moves). ACPL is the average centipawn loss of the player's
-          moves. Move time is derived from consecutive <code>[%clk H:MM:SS]</code> PGN comments, adding the time
-          control increment where present.
+          200&nbsp;cp worse (forced recaptures / only‑moves). ACPL is average centipawn loss. Move time is derived
+          from consecutive <code>[%clk H:MM:SS]</code> PGN comments, adding the time control increment.
         </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-patterns">
+      <div class="patterns-grid">
+        <div class="card">
+          <div class="card-label">Consistency Score</div>
+          <div class="card-value" id="patConsistency">—</div>
+          <div class="card-sub">1 − (std ÷ mean of per‑game ACPL)</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Accuracy Trend</div>
+          <div class="card-value" id="patTrend">—</div>
+          <div class="card-sub" id="patTrendSub">Change in top‑1% per game</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Longest Top‑1 Streak</div>
+          <div class="card-value" id="patStreak">—</div>
+          <div class="card-sub">Consecutive engine matches</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Time ↔ Accuracy</div>
+          <div class="card-value" id="patCorr">—</div>
+          <div class="card-sub" id="patCorrSub">Negative = more time → better moves</div>
+        </div>
+      </div>
+
+      <div class="patterns-charts">
+        <div class="card">
+          <div class="chart-head"><h3>Per‑Game ACPL</h3></div>
+          <div class="chart-wrap"><canvas id="gameAcplChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="chart-head"><h3>Accuracy Over Games</h3></div>
+          <div class="chart-wrap"><canvas id="accuracyTrendChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-label">Time Control Breakdown</div>
+        <table class="tc-table">
+          <thead><tr><th>Time class</th><th>Games</th><th>Avg ACPL</th><th>Top‑1%</th></tr></thead>
+          <tbody id="tcBreakdown"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Suspicious Pattern Hints</div>
+        <ul class="pattern-list" id="suspiciousPatterns"></ul>
       </div>
     </section>
 
@@ -333,15 +420,14 @@ footer a{color:#38bdf8;text-decoration:none}
     </section>
 
     <div class="disclaimer" style="margin-top:22px">
-      <b>Disclaimer.</b> This is an independent, client‑side statistical experiment. It is not affiliated with
-      Chess.com, Stockfish, or any anti‑cheating body. Use responsibly.
+      <b>Disclaimer.</b> Independent client‑side experiment. Not affiliated with Chess.com, Stockfish, or any
+      anti‑cheating body. Use responsibly.
     </div>
   </main>
 
   <footer>
-    Data source: <a href="https://api.chess.com/pub/" target="_blank" rel="noopener">Chess.com Public API</a> ·
-    Engine: Stockfish.js 19 (lite, single‑threaded WASM) ·
-    Built as a zero‑backend browser demo.
+    Data: <a href="https://api.chess.com/pub/" target="_blank" rel="noopener">Chess.com Public API</a> ·
+    Engine: Stockfish.js 19 lite‑single WASM · parallel workers · zero backend
   </footer>
 </div>
 
@@ -351,47 +437,44 @@ footer a{color:#38bdf8;text-decoration:none}
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
 const CHESS_API = 'https://api.chess.com/pub/player';
-
-/* ------------------------------------------------------------
-   STOCKFISH — loaded as a DIRECT worker (not from a blob URL)
-   ------------------------------------------------------------
-   WHY:
-   - The stockfish 19 lite-single loader, when loaded as a
-     worker, computes its wasm URL from its own `self.location`:
-       location.origin + location.pathname.replace(/\.js$/i, ".wasm")
-     i.e. ./stockfish-19-lite-single.js → ./stockfish-19-lite-single.wasm
-   - That works when the worker script URL is a real HTTP URL.
-   - When the worker is a blob: URL, `location.pathname` is garbage
-     and the wasm fetch fails with "Failed to fetch".
-   - So we simply do:
-         new Worker('./stockfish-19-lite-single.js')
-     and the loader resolves the correct wasm URL for us.
-   ------------------------------------------------------------ */
 const SF_WORKER_URL = './stockfish-19-lite-single.js';
 
-const SEARCH_DEPTH       = 12;
-const SEARCH_DEPTH_AFTER = 10;
-const MULTIPV            = 5;
-const MAX_GAMES          = 12;
+/* ============================================================
+   TUNABLES
+   ============================================================ */
+const DEPTH_MAIN_DEFAULT = 10;   // overridden by settings dropdown
+const DEPTH_FOLLOWUP     = 6;    // quick rescue search when actual move isn't in top-3
+const MULTIPV            = 3;
 const MIN_PLY            = 16;
-const ENGINE_TIMEOUT_MS  = 60000;
+const ENGINE_TIMEOUT_MS  = 30000;
+const HASH_MB_PER_WORKER = 32;
+
+// Pool size: leave one core for the UI, clamp to 2..4.
+const POOL_SIZE = Math.min(4, Math.max(2, (navigator.hardwareConcurrency || 4) - 1));
 
 const PIECES = {
   w: { k:'♔', q:'♕', r:'♖', b:'♗', n:'♘', p:'♙' },
   b: { k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' }
 };
+const PALETTE = ['#38bdf8','#818cf8','#f472b6','#facc15','#34d399','#fb923c',
+                 '#60a5fa','#f87171','#c084fc','#2dd4bf','#fbbf24','#f9a8d4'];
 
-const PALETTE = [
-  '#38bdf8','#818cf8','#f472b6','#facc15','#34d399','#fb923c',
-  '#60a5fa','#f87171','#c084fc','#2dd4bf','#fbbf24','#f9a8d4'
-];
-
+/* ============================================================
+   STATE
+   ============================================================ */
 const state = {
-  username:'', games:[], stats:null, risk:null, chart:null,
-  engine:null, worker:null, cancelled:false, analyzing:false,
+  username:'', games:[], stats:null, risk:null, patterns:null,
+  chart:null, patternsCharts:[],
+  pool:null, cancelled:false, analyzing:false,
   currentReviewGame:0, currentReviewPly:-1,
+  depth: DEPTH_MAIN_DEFAULT,
+  maxGames: 30,
+  analyzeStartTime: 0,
 };
 
+/* ============================================================
+   HELPERS
+   ============================================================ */
 const $  = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const clamp = (v,lo,hi) => Math.min(hi, Math.max(lo, v));
@@ -407,7 +490,6 @@ function toast(msg, success=false){
   clearTimeout(toast._t);
   toast._t = setTimeout(() => el.classList.remove('show'), 8000);
 }
-
 function setProgress(pct, label, sub){
   const p = clamp(pct, 0, 100);
   $('#progressFill').style.width = p + '%';
@@ -415,9 +497,15 @@ function setProgress(pct, label, sub){
   if (label != null) $('#progressLabel').textContent = label;
   if (sub != null) $('#progressSub').textContent = sub;
 }
-
 function showProgress(show){ $('#progressCard').hidden = !show; }
-
+function updateWorkerPips(activeCount, totalCount){
+  const el = $('#workerPips');
+  if (el.children.length !== totalCount){
+    el.innerHTML = Array.from({length:totalCount}, () =>
+      '<div class="worker-pip"></div>').join('');
+  }
+  [...el.children].forEach((pip, i) => pip.classList.toggle('active', i < activeCount));
+}
 function animateValue(el, end, duration=900, formatter=v=>Math.round(v)){
   const start = 0, t0 = performance.now();
   function tick(now){
@@ -428,59 +516,59 @@ function animateValue(el, end, duration=900, formatter=v=>Math.round(v)){
   }
   requestAnimationFrame(tick);
 }
+function fmtElapsed(ms){
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60), r = s % 60;
+  return `${m}m ${r}s`;
+}
 
 /* ============================================================
-   SECTION 1 — CHESS.COM API
+   CHESS.COM API
    ============================================================ */
 async function fetchJson(url){
-  const res = await fetch(url, { headers:{ 'Accept':'application/json' } });
+  const res = await fetch(url, { headers:{'Accept':'application/json'} });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   return res.json();
 }
-
-async function fetchPlayerGames(username, onPhase){
-  const archivesUrl = `${CHESS_API}/${encodeURIComponent(username)}/games/archives`;
+async function fetchPlayerGames(username, maxGames, onPhase){
+  const url = `${CHESS_API}/${encodeURIComponent(username)}/games/archives`;
   onPhase?.('Fetching game archives…');
-  const { archives } = await fetchJson(archivesUrl);
-  if (!Array.isArray(archives) || archives.length === 0){
+  const { archives } = await fetchJson(url);
+  if (!Array.isArray(archives) || !archives.length)
     throw new Error(`No public archives found for "${username}".`);
-  }
-  const newestFirst = [...archives].reverse();
+  const newest = [...archives].reverse();
   let collected = [];
-  for (let i = 0; i < newestFirst.length && collected.length < MAX_GAMES; i++){
-    onPhase?.(`Fetching monthly archive ${i+1}/${newestFirst.length}…`);
+  for (let i=0; i<newest.length && collected.length<maxGames; i++){
+    onPhase?.(`Fetching monthly archive ${i+1}/${newest.length}…`);
     let data;
-    try { data = await fetchJson(newestFirst[i]); } catch { continue; }
-    const monthly = (data.games || []).filter(g =>
-      g.rules === 'chess' && ['bullet','blitz','rapid'].includes(g.time_class)
-    );
+    try { data = await fetchJson(newest[i]); } catch { continue; }
+    const monthly = (data.games||[]).filter(g =>
+      g.rules==='chess' && ['bullet','blitz','rapid'].includes(g.time_class));
     monthly.sort((a,b) => (b.end_time||0) - (a.end_time||0));
     collected.push(...monthly);
   }
   collected.sort((a,b) => (b.end_time||0) - (a.end_time||0));
-  collected = collected.slice(0, MAX_GAMES).reverse();
-  if (collected.length === 0) throw new Error('No recent bullet/blitz/rapid standard chess games found.');
+  collected = collected.slice(0, maxGames).reverse();
+  if (!collected.length) throw new Error('No recent bullet/blitz/rapid standard chess games found.');
   return collected;
 }
 
 /* ============================================================
-   SECTION 2 — PGN PARSING + CLOCKS
+   PGN PARSING + CLOCKS
    ============================================================ */
 function parseClock(str){
   const parts = str.split(':').map(Number);
-  if (parts.length === 3) return parts[0]*3600 + parts[1]*60 + parts[2];
-  if (parts.length === 2) return parts[0]*60 + parts[1];
-  return Number(str) || 0;
+  if (parts.length===3) return parts[0]*3600 + parts[1]*60 + parts[2];
+  if (parts.length===2) return parts[0]*60 + parts[1];
+  return Number(str)||0;
 }
-
 function extractClocks(pgn){
-  const regex = /\{[^}]*\[%clk\s+([0-9:.]+)\][^}]*\}/g;
-  const clocks = [];
-  let m;
-  while ((m = regex.exec(pgn)) !== null) clocks.push(parseClock(m[1]));
-  return clocks;
+  const re = /\{[^}]*\[%clk\s+([0-9:.]+)\][^}]*\}/g;
+  const out = []; let m;
+  while ((m = re.exec(pgn)) !== null) out.push(parseClock(m[1]));
+  return out;
 }
-
 function parseTimeControl(pgn){
   const m = pgn.match(/\[TimeControl\s+"([^"]+)"\]/i);
   if (!m) return { base:null, increment:0, raw:null };
@@ -488,59 +576,54 @@ function parseTimeControl(pgn){
   if (raw.includes('/')) return { base:null, increment:0, raw };
   const [baseStr, incStr] = raw.split('+');
   const base = Number(baseStr);
-  const increment = incStr ? Number(incStr) : 0;
-  return { base: Number.isFinite(base) ? base : null,
-           increment: Number.isFinite(increment) ? increment : 0, raw };
+  const inc = incStr ? Number(incStr) : 0;
+  return { base: Number.isFinite(base)?base:null,
+           increment: Number.isFinite(inc)?inc:0, raw };
 }
-
 function buildMoves(pgn, playerColor){
   const chess = new Chess();
   chess.loadPgn(pgn, { sloppy: true });
   const history = chess.history({ verbose: true });
   const clocks = extractClocks(pgn);
   const tc = parseTimeControl(pgn);
-  const hasReliableClocks = clocks.length === history.length && clocks.length > 0;
-
-  return history.map((m,i) => {
-    const clockAfter = hasReliableClocks ? clocks[i] : null;
+  const reliable = clocks.length === history.length && clocks.length > 0;
+  return history.map((m, i) => {
+    const clockAfter = reliable ? clocks[i] : null;
     let clockBefore = null;
-    if (hasReliableClocks) clockBefore = i === 0 ? tc.base : clocks[i-1];
+    if (reliable) clockBefore = i === 0 ? tc.base : clocks[i-1];
     let seconds = null;
-    if (clockBefore != null && clockAfter != null){
+    if (clockBefore != null && clockAfter != null)
       seconds = Math.max(0, clockBefore - clockAfter + tc.increment);
-    }
     return {
       ply: i+1, moveNumber: Math.floor(i/2)+1, color: m.color,
-      san: m.san, lan: m.lan, from: m.from, to: m.to, flags: m.flags,
+      san: m.san, lan: m.lan, from: m.from, to: m.to,
       fenBefore: m.before, fenAfter: m.after,
       clockBefore, clockAfter, seconds,
       isPlayer: m.color === playerColor, engine: null,
     };
   });
 }
-
 function parseGame(rawGame, username){
   const playerColor =
     rawGame.white?.username?.toLowerCase() === username.toLowerCase() ? 'w' : 'b';
   const moves = buildMoves(rawGame.pgn, playerColor);
-  const resultMatch = rawGame.pgn.match(/\[Result\s+"([^"]+)"\]/);
-  const result = resultMatch ? resultMatch[1] : '*';
-  return { ...rawGame, playerColor, moves, result,
+  const rm = rawGame.pgn.match(/\[Result\s+"([^"]+)"\]/);
+  return { ...rawGame, playerColor, moves,
+           result: rm ? rm[1] : '*',
            timeControl: parseTimeControl(rawGame.pgn) };
 }
 
 /* ============================================================
-   SECTION 3 — STOCKFISH IN A DIRECT WORKER
+   UCI ENGINE (single worker)
    ============================================================ */
 class UCIEngine {
-  constructor(worker){
-    this.worker = worker;
+  constructor(worker, id){
+    this.worker = worker; this.id = id;
     this.listeners = new Set();
     this.infoLines = [];
     this.searching = false;
     this.searchResolve = null;
     this.searchTimer = null;
-
     worker.onmessage = (ev) => {
       const line = typeof ev.data === 'string' ? ev.data : String(ev.data ?? '');
       this.infoLines.push(line);
@@ -559,14 +642,14 @@ class UCIEngine {
     };
   }
   send(cmd){ this.worker.postMessage(cmd); }
-  waitForLine(predicate, timeoutMs=30000){
+  waitForLine(pred, timeoutMs=30000){
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.listeners.delete(handler);
-        reject(new Error('Engine response timeout'));
+        reject(new Error(`Engine #${this.id} timeout`));
       }, timeoutMs);
       const handler = (line) => {
-        if (predicate(line)){
+        if (pred(line)){
           clearTimeout(timer);
           this.listeners.delete(handler);
           resolve(line);
@@ -578,13 +661,13 @@ class UCIEngine {
   async init(){
     this.send('uci');
     await this.waitForLine(l => l.includes('uciok'), 60000);
-    this.send('setoption name Hash value 32');
+    this.send(`setoption name Hash value ${HASH_MB_PER_WORKER}`);
     this.send('setoption name Threads value 1');
     this.send('isready');
-    await this.waitForLine(l => l.includes('readyok'), 15000);
+    await this.waitForLine(l => l.includes('readyok'), 20000);
   }
   search(fen, depth, multiPV=MULTIPV){
-    if (this.searching) return Promise.reject(new Error('Engine is already searching'));
+    if (this.searching) return Promise.reject(new Error('busy'));
     this.searching = true;
     this.infoLines = [];
     this.send(`setoption name MultiPV value ${multiPV}`);
@@ -600,15 +683,12 @@ class UCIEngine {
     });
   }
   _parseSearch(lines){
-    const pvMap = new Map();
-    let bestMove = null;
+    const pvMap = new Map(); let bestMove = null;
     for (const line of lines){
       const m = line.match(/multipv (\d+).*?score (cp|mate) (-?\d+).*?pv (\S+)/);
-      if (m){
-        pvMap.set(Number(m[1]), {
-          scoreType: m[2], score: Number(m[3]), move: m[4],
-        });
-      }
+      if (m) pvMap.set(Number(m[1]), {
+        scoreType: m[2], score: Number(m[3]), move: m[4],
+      });
       const bm = line.match(/bestmove (\S+)/);
       if (bm) bestMove = bm[1];
     }
@@ -617,74 +697,80 @@ class UCIEngine {
   terminate(){ try { this.worker.terminate(); } catch {} }
 }
 
-/**
- * Create a UCIEngine backed by a real (non-blob) worker.
- * The stockfish 19 lite-single loader computes its .wasm URL from
- * its own script URL, so as long as:
- *     ./stockfish-19-lite-single.js   exists
- *     ./stockfish-19-lite-single.wasm exists
- *     the .wasm is served as application/wasm
- * this will boot without any COOP/COEP headers.
- */
-async function createStockfishEngine(onPhase){
-  onPhase?.('Starting Stockfish worker…');
-
-  // Quick existence check so we can give a friendly error before
-  // the worker silently spins forever waiting for a missing wasm.
-  try {
-    const res = await fetch('./stockfish-19-lite-single.wasm', { method: 'HEAD' });
-    if (!res.ok){
-      throw new Error(
-        `stockfish-19-lite-single.wasm not found (HTTP ${res.status}). ` +
-        `Put it in the same folder as index.html and serve the page over http://`
-      );
-    }
-    const mime = res.headers.get('Content-Type') || '';
-    if (mime && !mime.includes('wasm')){
-      console.warn(
-        `[Stockfish] .wasm served with Content-Type "${mime}" — WebAssembly.instantiateStreaming ` +
-        `may reject it. If the engine fails to boot, configure your server to send application/wasm for .wasm files.`
-      );
-    }
-  } catch (err){
-    console.warn('[Stockfish] HEAD check failed:', err.message);
-    // Don't throw here — let the worker attempt boot anyway.
+/* ============================================================
+   ENGINE POOL — parallel workers
+   ============================================================ */
+class EnginePool {
+  constructor(engines){
+    this.engines = engines;
+    this.size = engines.length;
+    this.available = [...engines];
+    this.queue = [];
   }
+  async acquire(){
+    if (this.available.length) return this.available.pop();
+    return new Promise(resolve => this.queue.push(resolve));
+  }
+  release(engine){
+    if (this.queue.length){
+      const resolve = this.queue.shift();
+      resolve(engine);
+    } else {
+      this.available.push(engine);
+    }
+  }
+  terminateAll(){
+    this.engines.forEach(e => e.terminate());
+    this.engines = []; this.available = [];
+  }
+}
+
+async function createStockfishEngine(id){
+  // Quick HEAD check on the wasm so we can give a friendly error.
+  try {
+    const res = await fetch('./stockfish-19-lite-single.wasm', { method:'HEAD' });
+    if (!res.ok) throw new Error(
+      `stockfish-19-lite-single.wasm not found (HTTP ${res.status}). ` +
+      `Put it next to index.html and serve via http://`);
+  } catch (err){ console.warn(`[Stockfish#${id}] HEAD check:`, err.message); }
 
   const worker = new Worker(SF_WORKER_URL);
-  console.info(`[Stockfish] worker ← ${SF_WORKER_URL}`);
-
-  worker.addEventListener('error', (e) => {
-    console.error('[Stockfish] worker error:', e.message || e);
+  worker.addEventListener('error', e => {
+    console.error(`[Stockfish#${id}] worker error:`, e.message || e);
   });
-
-  const engine = new UCIEngine(worker);
-  onPhase?.('Initializing UCI protocol…');
-  try {
-    await engine.init();
-  } catch (err){
-    throw new Error(
-      `Stockfish failed to initialize.\n` +
-      `Make sure these two files sit next to index.html:\n` +
-      `  • stockfish-19-lite-single.js\n` +
-      `  • stockfish-19-lite-single.wasm  (must be served as application/wasm)\n` +
-      `And that the page is served over http:// (not file://).\n` +
-      `Original error: ${err.message}`
-    );
-  }
+  const engine = new UCIEngine(worker, id);
+  await engine.init();
   return engine;
 }
 
+async function createPool(size, onPhase){
+  onPhase?.(`Booting ${size} Stockfish workers…`);
+  const results = await Promise.all(
+    Array.from({length: size}, (_, i) =>
+      createStockfishEngine(i+1)
+        .then(e => ({ ok:true, e }))
+        .catch(err => ({ ok:false, err }))
+    )
+  );
+  const engines = results.filter(r => r.ok).map(r => r.e);
+  results.forEach((r, i) => {
+    if (!r.ok) console.warn(`[Stockfish#${i+1}] failed to boot:`, r.err);
+  });
+  if (!engines.length) throw new Error(
+    'No Stockfish workers could boot. Check that stockfish-19-lite-single.js ' +
+    'and .wasm sit next to index.html and are served over http://');
+  return new EnginePool(engines);
+}
+
 /* ============================================================
-   SECTION 4 — ANALYSIS PIPELINE
+   ANALYSIS PIPELINE
    ============================================================ */
 function scoreToCp(pv){
   if (!pv) return null;
   if (pv.scoreType === 'cp') return pv.score;
   const n = Math.abs(pv.score);
-  return pv.score > 0 ? 10000 - n * 100 : -10000 + n * 100;
+  return pv.score > 0 ? 10000 - n*100 : -10000 + n*100;
 }
-
 function rateMove(cpLoss, isBest){
   if (cpLoss == null) return '—';
   if (isBest) return 'Best';
@@ -695,44 +781,52 @@ function rateMove(cpLoss, isBest){
   return 'Blunder';
 }
 
-async function analyzeGame(engine, game, onMoveDone, onSearchStart){
+async function analyzeGame(engine, game, onMoveDone){
   const playerMoves = game.moves.filter(m => m.isPlayer && m.ply > MIN_PLY);
   let done = 0;
   for (const move of playerMoves){
     if (state.cancelled) throw new Error('Analysis cancelled');
+
     const probe = new Chess(move.fenBefore);
-    const legal = probe.moves({ verbose: true });
+    const legal = probe.moves({ verbose:true });
     if (legal.length <= 1){
-      move.engine = { skipped:true, reason:'only-move', eligible:false, top1Match:false, rating:'—' };
+      move.engine = { skipped:true, eligible:false, top1Match:false, rating:'—' };
       done++; onMoveDone?.(done, playerMoves.length, move); continue;
     }
-    onSearchStart?.(move);
+
     try {
-      const res = await engine.search(move.fenBefore, SEARCH_DEPTH, MULTIPV);
+      const res = await engine.search(move.fenBefore, state.depth, MULTIPV);
       const pv1 = res.pvMap.get(1);
       const pv2 = res.pvMap.get(2);
       const bestMove = res.bestMove;
       const bestScore = scoreToCp(pv1);
       const secondScore = scoreToCp(pv2);
+
+      // Is actual move in the top-3?
       let actualPv = null;
       for (const [, data] of res.pvMap){
         if (data.move === move.lan){ actualPv = data; break; }
       }
+
       let actualScore = null;
-      if (actualPv) actualScore = scoreToCp(actualPv);
-      else {
+      if (actualPv){
+        actualScore = scoreToCp(actualPv);
+      } else {
+        // Actual move NOT in top-3 → quick depth-6 rescue search on after position.
         try {
-          const after = await engine.search(move.fenAfter, SEARCH_DEPTH_AFTER, 1);
+          const after = await engine.search(move.fenAfter, DEPTH_FOLLOWUP, 1);
           const afterPv = after.pvMap.get(1);
           const afterScore = scoreToCp(afterPv);
           if (afterScore != null) actualScore = -afterScore;
         } catch { actualScore = null; }
       }
+
       const cpLoss = bestScore != null && actualScore != null
         ? clamp(bestScore - actualScore, 0, 1000) : null;
       const forced = secondScore == null ||
         (bestScore != null && secondScore != null && bestScore - secondScore > 200);
       const top1Match = bestMove === move.lan;
+
       move.engine = {
         bestMove, bestScore, secondScore, actualScore, cpLoss,
         top1Match: top1Match && !forced,
@@ -747,69 +841,159 @@ async function analyzeGame(engine, game, onMoveDone, onSearchStart){
   }
 }
 
+/**
+ * Analyze all games in parallel — split work across the engine pool.
+ * Returns when all games are done (or state.cancelled becomes true).
+ */
+async function analyzeAllGamesParallel(pool, games, onProgress){
+  const totalMoves = games.reduce((n, g) =>
+    n + g.moves.filter(m => m.isPlayer && m.ply > MIN_PLY).length, 0);
+
+  let movesDone = 0;
+  const totalGames = games.length;
+  const activeGames = new Set();
+  const tasks = games.map((game, gi) => ({ game, gi }));
+  const startTime = performance.now();
+
+  // Emit progress throttled so the UI doesn't get hammered.
+  let lastEmit = 0;
+  function emitProgress(extra){
+    const now = performance.now();
+    if (now - lastEmit < 80 && extra?.force !== true) return;
+    lastEmit = now;
+    onProgress?.({
+      movesDone, totalMoves, totalGames,
+      activeGames: [...activeGames],
+      poolSize: pool.size,
+      elapsedMs: now - startTime,
+      ...extra,
+    });
+  }
+
+  async function workerLoop(){
+    while (tasks.length > 0){
+      if (state.cancelled) return;
+      const { game, gi } = tasks.shift();
+      activeGames.add(gi);
+      emitProgress({ force:true, event:{ kind:'start-game', gi } });
+
+      let engine = null;
+      try {
+        engine = await pool.acquire();
+        await analyzeGame(engine, game, (done, total, move) => {
+          movesDone++;
+          emitProgress({
+            event:{
+              kind:'move', gi, done, total,
+              moveNumber: move.moveNumber, color: move.color, san: move.san,
+            },
+          });
+        });
+      } catch (err){
+        console.warn(`[game ${gi+1}] failed:`, err.message);
+      } finally {
+        if (engine) pool.release(engine);
+        activeGames.delete(gi);
+        emitProgress({ force:true, event:{ kind:'end-game', gi } });
+      }
+    }
+  }
+
+  const workers = [];
+  for (let i = 0; i < pool.size; i++) workers.push(workerLoop());
+  await Promise.all(workers);
+  emitProgress({ force:true, event:{ kind:'done' } });
+}
+
+/* ============================================================
+   MAIN ANALYSIS ENTRY
+   ============================================================ */
 async function runAnalysis(username, ui){
   state.cancelled = false;
   state.analyzing = true;
-  state.games = []; state.stats = null; state.risk = null;
+  state.games = []; state.stats = null; state.risk = null; state.patterns = null;
+  state.depth = Number($('#depthSelect').value);
+  state.maxGames = Number($('#maxGamesSelect').value);
+
   if (state.chart){ state.chart.destroy(); state.chart = null; }
+  state.patternsCharts.forEach(c => c.destroy());
+  state.patternsCharts = [];
+
   ui.reset();
   showProgress(true);
   setProgress(1, 'Starting…', 'Contacting Chess.com API');
   $('#analyzeBtn').disabled = true;
+  state.analyzeStartTime = performance.now();
 
   try {
-    setProgress(3, 'Fetching player archives…', 'Latest public games');
-    const rawGames = await fetchPlayerGames(username, (msg) => {
+    // 1) Fetch games
+    setProgress(3, 'Fetching player archives…', `Latest ${state.maxGames} games`);
+    const rawGames = await fetchPlayerGames(username, state.maxGames, (msg) => {
       setProgress(4, msg, 'Standard chess · bullet/blitz/rapid');
     });
 
     setProgress(8, `Parsing ${rawGames.length} games…`, 'Reading PGNs and clocks');
     const games = rawGames.map(g => {
       try { return parseGame(g, username); }
-      catch (err){ console.warn('Skipping unparsable game:', err); return null; }
+      catch (e){ console.warn('skip unparsable', e); return null; }
     }).filter(Boolean);
-    if (games.length === 0) throw new Error('No parsable standard games found.');
-
-    const totalMoves = games.reduce(
-      (n,g) => n + g.moves.filter(m => m.isPlayer && m.ply > MIN_PLY).length, 0);
-    if (totalMoves === 0) throw new Error('No player moves after move 8 — cannot analyze this sample.');
+    if (!games.length) throw new Error('No parsable standard games found.');
     state.games = games;
 
-    setProgress(10, 'Loading Stockfish 19…', 'Local lite-single WASM');
-    const engine = await createStockfishEngine((msg) => {
-      setProgress(12, msg, 'Preparing engine');
+    const totalMoves = games.reduce((n, g) =>
+      n + g.moves.filter(m => m.isPlayer && m.ply > MIN_PLY).length, 0);
+    if (!totalMoves) throw new Error('No player moves after move 8.');
+
+    // 2) Boot engine pool
+    setProgress(10, `Booting ${POOL_SIZE} Stockfish workers…`, 'Parallel lite-single WASM');
+    const pool = await createPool(POOL_SIZE, (msg) => {
+      setProgress(11, msg, 'Preparing parallel engines');
     });
-    state.engine = engine;
-    state.worker = engine.worker;
+    state.pool = pool;
 
-    let analyzed = 0;
+    // 3) Analyze in parallel
     const basePct = 15, spanPct = 84;
-    for (let gi = 0; gi < games.length; gi++){
-      if (state.cancelled) throw new Error('Analysis cancelled');
-      const game = games[gi];
-      const gLabel = `Game ${gi+1}/${games.length}`;
-      await analyzeGame(engine, game,
-        (done, total, move) => {
-          analyzed++;
-          const pct = basePct + (analyzed / totalMoves) * spanPct;
-          setProgress(pct, `${gLabel} · ${move.san}`,
-            `Evaluating move ${move.moveNumber}${move.color==='w'?'.':'...'} · depth ${SEARCH_DEPTH}`);
-        },
-        (move) => {
-          $('#progressSub').textContent =
-            `${gLabel} · searching ${move.fenBefore.split(' ')[0]} at depth ${SEARCH_DEPTH}`;
-        }
-      );
-    }
+    const baseElapsed = performance.now() - state.analyzeStartTime;
 
-    setProgress(99, 'Aggregating statistics…', 'Computing risk score');
+    await analyzeAllGamesParallel(pool, games, (p) => {
+      const pct = basePct + (p.movesDone / p.totalMoves) * spanPct;
+      const activeLabels = p.activeGames.map(gi =>
+        `G${gi+1}` + (p.event?.kind==='move' && p.event.gi===gi
+          ? ` (${p.event.moveNumber}${p.event.color==='w'?'.':'...'} ${p.event.san})`
+          : '')).join(' · ');
+      const workersActive = Math.min(p.poolSize, p.activeGames.length);
+      const rate = p.movesDone / Math.max(1, p.elapsedMs / 1000);
+      const remaining = p.totalMoves - p.movesDone;
+      const eta = remaining > 0 && rate > 0 ? `ETA ${fmtElapsed(remaining / rate * 1000)}` : '';
+      const sub = [
+        `${workersActive}/${p.poolSize} workers`,
+        `moves ${p.movesDone}/${p.totalMoves}`,
+        eta,
+      ].filter(Boolean).join(' · ');
+
+      setProgress(pct, activeLabels ? `Analyzing ${activeLabels}` : 'Working…', sub);
+      updateWorkerPips(workersActive, p.poolSize);
+    });
+
+    if (state.cancelled) throw new Error('Analysis cancelled');
+
+    // 4) Aggregate + patterns
+    setProgress(99, 'Aggregating statistics…', 'Computing risk + patterns');
     state.stats = computeStats(games);
     state.risk = computeRisk(state.stats);
-    setProgress(100, 'Analysis complete', 'Rendering report');
+    state.patterns = computePatterns(games, state.stats);
+
+    const totalElapsed = performance.now() - state.analyzeStartTime;
+    setProgress(100, 'Analysis complete', `Took ${fmtElapsed(totalElapsed)}`);
     await sleep(220);
     showProgress(false);
     ui.render();
-    toast(`Analyzed ${games.length} games · ${state.stats.playerMoveCount} player moves`, true);
+
+    toast(
+      `Analyzed ${games.length} games in ${fmtElapsed(totalElapsed)} · ` +
+      `${state.stats.playerMoveCount} player moves`,
+      true
+    );
   } catch (err){
     console.error(err);
     showProgress(false);
@@ -821,7 +1005,7 @@ async function runAnalysis(username, ui){
 }
 
 /* ============================================================
-   SECTION 5 — STATS + RISK
+   STATS + RISK (same as before, plus extras)
    ============================================================ */
 function computeStats(games){
   const playerMoves = games.flatMap(g =>
@@ -836,14 +1020,9 @@ function computeStats(games){
   const variance = times.length > 1
     ? times.reduce((s,t) => s + (t - avgSeconds) ** 2, 0) / times.length : 0;
   const sdSeconds = Math.sqrt(variance);
-  const ratingCounts = {};
-  for (const m of playerMoves){
-    const r = m.engine.rating || '—';
-    ratingCounts[r] = (ratingCounts[r] || 0) + 1;
-  }
   return {
     top1Pct, top1Matches, eligibleCount: eligible.length,
-    acpl, avgSeconds, sdSeconds, times, ratingCounts,
+    acpl, avgSeconds, sdSeconds, times,
     playerMoveCount: playerMoves.length, gameCount: games.length,
   };
 }
@@ -865,163 +1044,405 @@ function computeRisk(stats){
 }
 
 /* ============================================================
-   SECTION 6 — DASHBOARD RENDERING
+   PATTERN ANALYSIS
    ============================================================ */
-function renderDashboard(stats, risk){
-  const dash = $('#dashboard');
-  dash.classList.add('show');
-  $('#hero').style.display = 'none';
+function pearsonCorrelation(xs, ys){
+  const n = xs.length;
+  if (n < 2) return 0;
+  const mx = xs.reduce((a,b) => a+b, 0) / n;
+  const my = ys.reduce((a,b) => a+b, 0) / n;
+  let num = 0, dx = 0, dy = 0;
+  for (let i = 0; i < n; i++){
+    const a = xs[i] - mx, b = ys[i] - my;
+    num += a*b; dx += a*a; dy += b*b;
+  }
+  if (!dx || !dy) return 0;
+  return num / Math.sqrt(dx * dy);
+}
 
-  const circumference = 2 * Math.PI * 52;
-  const gauge = $('#gaugeFg');
-  gauge.style.stroke = risk.color;
-  gauge.style.strokeDasharray = `${circumference}`;
-  gauge.style.strokeDashoffset = `${circumference}`;
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      gauge.style.strokeDashoffset = `${circumference * (1 - risk.overall / 100)}`;
+function linearSlope(ys){
+  const n = ys.length;
+  if (n < 2) return 0;
+  const xs = Array.from({length:n}, (_, i) => i);
+  const mx = xs.reduce((a,b)=>a+b,0) / n;
+  const my = ys.reduce((a,b)=>a+b,0) / n;
+  let num = 0, den = 0;
+  for (let i = 0; i < n; i++){
+    num += (xs[i]-mx) * (ys[i]-my);
+    den += (xs[i]-mx) ** 2;
+  }
+  return den ? num / den : 0;
+}
+
+function computePatterns(games, stats){
+  // Per-game ACPL and Top-1%
+  const gameACPL = [];
+  const gameTop1 = [];
+  const gameLabels = [];
+  const tcAgg = {};
+
+  games.forEach((g, gi) => {
+    const pMoves = g.moves.filter(m =>
+      m.isPlayer && m.ply > MIN_PLY && m.engine && !m.engine.error && !m.engine.skipped);
+    const losses = pMoves.map(m => m.engine.cpLoss).filter(v => v != null);
+    const acpl = losses.length ? losses.reduce((a,b)=>a+b,0) / losses.length : 0;
+    gameACPL.push(acpl);
+
+    const eligible = pMoves.filter(m => m.engine.eligible);
+    const top1 = eligible.length
+      ? eligible.filter(m => m.engine.top1Match).length / eligible.length * 100
+      : 0;
+    gameTop1.push(top1);
+
+    const me = g.playerColor === 'w' ? g.white : g.black;
+    const opp = g.playerColor === 'w' ? g.black : g.white;
+    gameLabels.push(`G${gi+1} · ${me.username} vs ${opp.username}`);
+
+    const tc = g.time_class || 'unknown';
+    if (!tcAgg[tc]) tcAgg[tc] = { games:0, acplSum:0, acplCount:0, top1Sum:0, top1Eligible:0 };
+    tcAgg[tc].games++;
+    losses.forEach(l => { tcAgg[tc].acplSum += l; tcAgg[tc].acplCount++; });
+    eligible.forEach(m => {
+      tcAgg[tc].top1Sum += m.engine.top1Match ? 1 : 0;
+      tcAgg[tc].top1Eligible++;
     });
   });
 
-  animateValue($('#riskScore'), risk.overall, 1100, v => Math.round(v));
+  // Consistency = 1 − (std/mean of per-game ACPL)
+  const meanACPL = gameACPL.reduce((a,b)=>a+b,0) / (gameACPL.length || 1);
+  const stdACPL = Math.sqrt(
+    gameACPL.reduce((s,v) => s + (v-meanACPL)**2, 0) / (gameACPL.length || 1)
+  );
+  const consistency = meanACPL > 0 ? Math.max(0, 1 - stdACPL / meanACPL) : 0;
+
+  // Accuracy trend (top-1% slope per game)
+  const trendSlope = linearSlope(gameTop1);
+
+  // Time ↔ accuracy correlation on all moves
+  const timeVsLoss = [];
+  for (const g of games){
+    for (const m of g.moves){
+      if (m.isPlayer && m.ply > MIN_PLY && m.engine && !m.engine.error
+          && m.engine.cpLoss != null && m.seconds != null){
+        timeVsLoss.push([m.seconds, m.engine.cpLoss]);
+      }
+    }
+  }
+  const correlation = pearsonCorrelation(
+    timeVsLoss.map(p => p[0]), timeVsLoss.map(p => p[1])
+  );
+
+  // Longest top-1 streak (within a game only — don't cross game boundaries)
+  let longestStreak = 0;
+  for (const g of games){
+    let cur = 0;
+    for (const m of g.moves){
+      if (m.isPlayer && m.ply > MIN_PLY && m.engine && !m.engine.error){
+        if (m.engine.eligible && m.engine.top1Match){ cur++; longestStreak = Math.max(longestStreak, cur); }
+        else if (m.engine.eligible){ cur = 0; }
+      }
+    }
+  }
+
+  // Suspicious pattern hints
+  const suspicious = [];
+  const cv = stats.avgSeconds > 0 ? stats.sdSeconds / stats.avgSeconds : 1;
+  if (stats.top1Pct >= 65 && cv < 0.35)
+    suspicious.push(`High engine agreement (${fmt1(stats.top1Pct)}%) with uniform move times (CV=${fmt1(cv*100)}%).`);
+  if (stats.acpl <= 15 && stats.avgSeconds < 5)
+    suspicious.push(`Elite accuracy (ACPL=${fmt1(stats.acpl)}) at very fast average move time (${fmt1(stats.avgSeconds)}s).`);
+  if (stats.top1Pct >= 70 && games.length <= 5)
+    suspicious.push(`High match rate on a small sample (${games.length} games) — could be noise.`);
+  if (consistency >= 0.85 && meanACPL <= 25)
+    suspicious.push(`Extremely consistent game-to-game accuracy (consistency=${fmt1(consistency*100)}%).`);
+  if (suspicious.length === 0)
+    suspicious.push('No strong statistical flags. Sample looks broadly human.');
+
+  return {
+    gameACPL, gameTop1, gameLabels,
+    meanACPL, stdACPL, consistency,
+    trendSlope,
+    correlation,
+    timeVsLoss,
+    tcAgg,
+    longestStreak,
+    suspicious,
+  };
+}
+
+/* ============================================================
+   RENDERING — DASHBOARD
+   ============================================================ */
+function renderDashboard(stats, risk, patterns){
+  $('#dashboard').classList.add('show');
+  $('#hero').style.display = 'none';
+
+  // Gauge
+  const circ = 2 * Math.PI * 52;
+  const gauge = $('#gaugeFg');
+  gauge.style.stroke = risk.color;
+  gauge.style.strokeDasharray = `${circ}`;
+  gauge.style.strokeDashoffset = `${circ}`;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    gauge.style.strokeDashoffset = `${circ * (1 - risk.overall / 100)}`;
+  }));
+  animateValue($('#riskScore'), risk.overall, 1100);
   $('#riskLevel').textContent = risk.level;
   $('#riskLevel').style.color = risk.color;
-
   $('#tagAcc').textContent = `${Math.round(risk.accuracyRisk)} / 100`;
   $('#tagTime').textContent = `${Math.round(risk.timingRisk)} / 100`;
   $('#tagGames').textContent = stats.gameCount;
   $('#tagMoves').textContent = stats.playerMoveCount;
+  $('#tagElapsed').textContent = fmtElapsed(performance.now() - state.analyzeStartTime);
 
   const copy = $('#riskCopy');
-  if (risk.level === 'Low'){
+  if (risk.level === 'Low')
     copy.textContent = 'The sample looks broadly human: engine-match rate and accuracy are within typical ranges, and move timing is not unusually uniform.';
-  } else if (risk.level === 'Moderate'){
+  else if (risk.level === 'Moderate')
     copy.textContent = 'Some signals are elevated. This can reflect a strong performance, a small sample, or fast time controls. Review the game tab before drawing conclusions.';
-  } else {
+  else
     copy.textContent = 'The combination of very high engine agreement and low timing variance is unusual. This is a statistical flag, not proof — inspect individual games and context.';
-  }
 
+  // Top-1 / ACPL / times
   animateValue($('#statTop1'), stats.top1Pct, 900, v => fmtPct(v));
-  $('#statTop1Sub').textContent = `${stats.top1Matches} of ${stats.eligibleCount} eligible moves · excluding forced recaptures`;
+  $('#statTop1Sub').textContent =
+    `${stats.top1Matches} of ${stats.eligibleCount} eligible moves · excluding forced recaptures`;
 
   animateValue($('#statACPL'), stats.acpl, 900, v => fmt1(v));
-  const acplEl = $('#statACPL');
-  acplEl.className = 'card-value ' +
+  $('#statACPL').className = 'card-value ' +
     (stats.acpl <= 20 ? 'good' : stats.acpl <= 50 ? 'accent' : stats.acpl <= 100 ? 'warn' : 'bad');
 
   animateValue($('#statAvgTime'), stats.avgSeconds, 900, v => `${fmt1(v)}s`);
   animateValue($('#statSD'), stats.sdSeconds, 900, v => `${fmt1(v)}s`);
-
   const cv = risk.cv;
   $('#statSDSub').textContent =
-    `CV = ${fmt1(cv * 100)}% · ` +
+    `CV = ${fmt1(cv*100)}% · ` +
     (cv < 0.3 ? 'unusually uniform' : cv < 0.6 ? 'moderately varied' : 'naturally varied');
 
   const legend = $('#chartLegend');
-  legend.innerHTML = PALETTE.slice(0, Math.min(8, stats.gameCount)).map((c,i) =>
-    `<span><i class="legend-dot" style="background:${c}"></i>Game ${i+1}</span>`).join('');
+  legend.innerHTML = PALETTE.slice(0, Math.min(8, stats.gameCount)).map((c, i) =>
+    `<span><i class="legend-dot" style="background:${c}"></i>G${i+1}</span>`).join('');
 
-  renderChart(state.games, stats);
+  renderMoveTimeChart(stats);
+  renderPatterns(patterns, stats);
   populateReviewSelect(state.games);
   renderReview(0);
 }
 
 /* ============================================================
-   SECTION 7 — CHART
+   CHARTS
    ============================================================ */
-function renderChart(games, stats){
+function renderMoveTimeChart(stats){
   const ctx = $('#timeChart').getContext('2d');
   if (state.chart) state.chart.destroy();
-
-  const labels = [], data = [], pointColors = [], meta = [];
-  games.forEach((g, gi) => {
+  const labels = [], data = [], colors = [], meta = [];
+  state.games.forEach((g, gi) => {
     g.moves.filter(m => m.isPlayer && m.ply > MIN_PLY && m.seconds != null).forEach(m => {
       labels.push(`G${gi+1}·${m.moveNumber}${m.color==='w'?'.':'...'}`);
       data.push(Number(m.seconds.toFixed(2)));
-      pointColors.push(PALETTE[gi % PALETTE.length]);
-      meta.push({ game: gi+1, san: m.san, seconds: m.seconds, rating: m.engine?.rating || '—' });
+      colors.push(PALETTE[gi % PALETTE.length]);
+      meta.push({ game:gi+1, san:m.san, rating:m.engine?.rating || '—' });
     });
   });
-  if (data.length === 0){
+  if (!data.length){
     ctx.canvas.parentElement.innerHTML =
-      '<div style="display:grid;place-items:center;height:100%;color:#5f7390;font-size:12px">No clock data available for these games.</div>';
+      '<div style="display:grid;place-items:center;height:100%;color:#5f7390;font-size:12px">No clock data</div>';
     return;
   }
-  const avgLine = new Array(data.length).fill(stats.avgSeconds);
-
   state.chart = new Chart(ctx, {
-    type: 'line',
-    data: {
+    type:'line',
+    data:{
       labels,
-      datasets: [
-        {
-          label: 'Seconds per move', data,
-          borderColor: 'rgba(56,189,248,.55)', borderWidth: 1.6,
-          backgroundColor: 'rgba(56,189,248,.08)',
-          pointBackgroundColor: pointColors, pointBorderColor: '#0b1220',
-          pointBorderWidth: 1.5, pointRadius: 3.2, pointHoverRadius: 6,
-          tension: 0.25, fill: true,
-        },
-        {
-          label: 'Average', data: avgLine,
-          borderColor: 'rgba(250,204,21,.55)', borderDash: [7, 6], borderWidth: 1.2,
-          pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0,
-        },
+      datasets:[
+        { label:'Seconds per move', data,
+          borderColor:'rgba(56,189,248,.55)', borderWidth:1.6,
+          backgroundColor:'rgba(56,189,248,.08)',
+          pointBackgroundColor:colors, pointBorderColor:'#0b1220',
+          pointBorderWidth:1.5, pointRadius:3.2, pointHoverRadius:6,
+          tension:.25, fill:true },
+        { label:'Average', data: new Array(data.length).fill(stats.avgSeconds),
+          borderColor:'rgba(250,204,21,.55)', borderDash:[7,6], borderWidth:1.2,
+          pointRadius:0, pointHoverRadius:0, fill:false, tension:0 },
       ],
     },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      animation: { duration: 900, easing: 'easeOutQuart' },
-      interaction: { intersect: false, mode: 'index' },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#0c1524',
-          borderColor: 'rgba(56,189,248,.35)', borderWidth: 1,
-          titleColor: '#e6edf7', bodyColor: '#cbd5e1', padding: 11, displayColors: false,
-          callbacks: {
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:900, easing:'easeOutQuart' },
+      interaction:{ intersect:false, mode:'index' },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{
+          backgroundColor:'#0c1524', borderColor:'rgba(56,189,248,.35)', borderWidth:1,
+          titleColor:'#e6edf7', bodyColor:'#cbd5e1', padding:11, displayColors:false,
+          callbacks:{
             title: items => {
               const m = meta[items[0].dataIndex];
               return `Game ${m.game} · ${m.san}`;
             },
             label: item => [
-              `Time spent: ${fmt1(item.parsed.y)}s`,
+              `Time: ${fmt1(item.parsed.y)}s`,
               `Rating: ${meta[item.dataIndex].rating}`,
             ],
           },
         },
       },
-      scales: {
-        x: {
-          ticks: { color: '#64748b', font: { size: 9.5 }, maxTicksLimit: 18, maxRotation: 0, autoSkip: true },
-          grid: { color: 'rgba(148,163,184,.06)' },
-        },
-        y: {
-          beginAtZero: true,
-          title: { display: true, text: 'Seconds', color: '#64748b', font: { size: 10 } },
-          ticks: { color: '#64748b', font: { size: 10 } },
-          grid: { color: 'rgba(148,163,184,.06)' },
-        },
+      scales:{
+        x:{ ticks:{ color:'#64748b', font:{size:9.5}, maxTicksLimit:18, maxRotation:0, autoSkip:true },
+            grid:{ color:'rgba(148,163,184,.06)' } },
+        y:{ beginAtZero:true,
+            title:{ display:true, text:'Seconds', color:'#64748b', font:{size:10} },
+            ticks:{ color:'#64748b', font:{size:10} },
+            grid:{ color:'rgba(148,163,184,.06)' } },
       },
     },
   });
 }
 
+function renderPatterns(pat, stats){
+  // Summary cards
+  $('#patConsistency').textContent = `${Math.round(pat.consistency * 100)}%`;
+  $('#patConsistency').className = 'card-value ' +
+    (pat.consistency >= 0.7 ? 'good' : pat.consistency >= 0.4 ? 'accent' : 'warn');
+
+  const slopePct = pat.trendSlope;
+  $('#patTrend').textContent = `${slopePct >= 0 ? '+' : ''}${fmt1(slopePct)}% / game`;
+  $('#patTrend').className = 'card-value ' +
+    (slopePct > 0.5 ? 'good' : slopePct < -0.5 ? 'warn' : 'accent');
+
+  $('#patStreak').textContent = `${pat.longestStreak}`;
+
+  $('#patCorr').textContent = fmt1(pat.correlation);
+  $('#patCorr').className = 'card-value ' +
+    (pat.correlation < -0.15 ? 'good' : pat.correlation > 0.15 ? 'warn' : 'accent');
+
+  // Per-game ACPL bar chart
+  const acplCtx = $('#gameAcplChart').getContext('2d');
+  const acplChart = new Chart(acplCtx, {
+    type:'bar',
+    data:{
+      labels: pat.gameLabels.map((_, i) => `G${i+1}`),
+      datasets:[{
+        label:'ACPL',
+        data: pat.gameACPL.map(v => Number(v.toFixed(1))),
+        backgroundColor: pat.gameACPL.map(v =>
+          v <= 20 ? 'rgba(34,197,94,.55)' :
+          v <= 50 ? 'rgba(56,189,248,.55)' :
+          v <= 100 ? 'rgba(250,204,21,.55)' : 'rgba(239,68,68,.55)'),
+        borderRadius: 6,
+      }],
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:900, easing:'easeOutQuart' },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{
+          backgroundColor:'#0c1524', borderColor:'rgba(56,189,248,.35)', borderWidth:1,
+          titleColor:'#e6edf7', bodyColor:'#cbd5e1', padding:11, displayColors:false,
+          callbacks:{
+            title: items => pat.gameLabels[items[0].dataIndex],
+            label: item => `ACPL: ${fmt1(item.parsed.y)}`,
+          },
+        },
+      },
+      scales:{
+        x:{ ticks:{ color:'#64748b', font:{size:10} }, grid:{ display:false } },
+        y:{ beginAtZero:true, title:{ display:true, text:'ACPL', color:'#64748b', font:{size:10} },
+            ticks:{ color:'#64748b', font:{size:10} }, grid:{ color:'rgba(148,163,184,.06)' } },
+      },
+    },
+  });
+  state.patternsCharts.push(acplChart);
+
+  // Accuracy trend line
+  const trendCtx = $('#accuracyTrendChart').getContext('2d');
+  const trendChart = new Chart(trendCtx, {
+    type:'line',
+    data:{
+      labels: pat.gameLabels.map((_, i) => `G${i+1}`),
+      datasets:[{
+        label:'Top-1%',
+        data: pat.gameTop1.map(v => Number(v.toFixed(1))),
+        borderColor:'rgba(56,189,248,.75)',
+        backgroundColor:'rgba(56,189,248,.1)',
+        borderWidth:2, pointRadius:5, pointHoverRadius:7,
+        pointBackgroundColor:'#38bdf8', pointBorderColor:'#0b1220',
+        pointBorderWidth:2, tension:.25, fill:true,
+      },{
+        label:'Trend',
+        data: (() => {
+          const n = pat.gameTop1.length;
+          if (n < 2) return pat.gameTop1;
+          const mean = pat.gameTop1.reduce((a,b)=>a+b,0) / n;
+          return pat.gameTop1.map((_, i) => mean + pat.trendSlope * (i - (n-1)/2));
+        })(),
+        borderColor:'rgba(250,204,21,.6)', borderDash:[6,5], borderWidth:1.5,
+        pointRadius:0, pointHoverRadius:0, fill:false, tension:0,
+      }],
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:900, easing:'easeOutQuart' },
+      plugins:{
+        legend:{ display:true, labels:{ color:'#8fa3bf', font:{size:10}, boxWidth:12 } },
+        tooltip:{
+          backgroundColor:'#0c1524', borderColor:'rgba(56,189,248,.35)', borderWidth:1,
+          titleColor:'#e6edf7', bodyColor:'#cbd5e1', padding:11, displayColors:false,
+          callbacks:{
+            title: items => pat.gameLabels[items[0].dataIndex],
+            label: item => `${item.dataset.label}: ${fmt1(item.parsed.y)}%`,
+          },
+        },
+      },
+      scales:{
+        x:{ ticks:{ color:'#64748b', font:{size:10} }, grid:{ display:false } },
+        y:{ beginAtZero:true, max:100,
+            title:{ display:true, text:'Top-1%', color:'#64748b', font:{size:10} },
+            ticks:{ color:'#64748b', font:{size:10}, callback:v=>`${v}%` },
+            grid:{ color:'rgba(148,163,184,.06)' } },
+      },
+    },
+  });
+  state.patternsCharts.push(trendChart);
+
+  // TC breakdown table
+  const tcBody = $('#tcBreakdown');
+  const order = ['bullet','blitz','rapid','daily','unknown'];
+  const rows = [];
+  for (const tc of order){
+    const d = pat.tcAgg[tc];
+    if (!d) continue;
+    const acpl = d.acplCount ? d.acplSum / d.acplCount : 0;
+    const top1 = d.top1Eligible ? (d.top1Sum / d.top1Eligible) * 100 : 0;
+    rows.push(`<tr>
+      <td style="text-transform:capitalize">${tc}</td>
+      <td>${d.games}</td>
+      <td>${fmt1(acpl)}</td>
+      <td>${fmtPct(top1)}</td>
+    </tr>`);
+  }
+  tcBody.innerHTML = rows.join('') ||
+    '<tr><td colspan="4" style="color:#5f7390">No time-control data</td></tr>';
+
+  // Suspicious bullets
+  const list = $('#suspiciousPatterns');
+  const hasSuspicious = pat.suspicious.some(s => !s.startsWith('No strong'));
+  list.innerHTML = pat.suspicious.map(s =>
+    `<li class="${s.startsWith('No strong') ? 'none' : ''}">${s}</li>`).join('');
+}
+
 /* ============================================================
-   SECTION 8 — GAME REVIEW
+   GAME REVIEW
    ============================================================ */
 function populateReviewSelect(games){
   const sel = $('#reviewGameSelect');
   sel.innerHTML = games.map((g, i) => {
     const opp = g.playerColor === 'w' ? g.black : g.white;
-    const colorWord = g.playerColor === 'w' ? 'White' : 'Black';
-    const oppName = opp?.username || '?';
-    const oppRating = opp?.rating || '?';
-    return `<option value="${i}">Game ${i+1}: ${colorWord} vs ${oppName} (${oppRating}) — ${g.result}</option>`;
+    const cw = g.playerColor === 'w' ? 'White' : 'Black';
+    return `<option value="${i}">Game ${i+1}: ${cw} vs ${opp?.username || '?'} (${opp?.rating || '?'}) — ${g.result}</option>`;
   }).join('');
   sel.value = '0';
 }
-
 function renderReview(gameIndex){
   const game = state.games[gameIndex];
   if (!game) return;
@@ -1033,11 +1454,10 @@ function renderReview(gameIndex){
   $('#reviewSummary').innerHTML =
     `<b>${me.username}</b> (${me.rating}) played <b>${game.playerColor === 'w' ? 'White' : 'Black'}</b> ` +
     `vs <b>${opp.username}</b> (${opp.rating}). ` +
-    `Time control: ${game.timeControl.raw || '—'}. Click any move to jump to the position.`;
+    `Time control: ${game.timeControl.raw || '—'}. Click any move to jump.`;
   renderBoard(new Chess().fen(), null, game.playerColor);
   $$('#reviewMoves tr').forEach(tr => tr.classList.remove('selected'));
 }
-
 function renderMoveTable(game){
   const tbody = $('#reviewMoves tbody');
   tbody.innerHTML = '';
@@ -1045,7 +1465,7 @@ function renderMoveTable(game){
     const tr = document.createElement('tr');
     tr.dataset.ply = move.ply;
     const rating = move.engine?.rating || '—';
-    const badgeClass = 'badge badge-' + rating.toLowerCase().replace(/\s+/g, '-');
+    const cls = 'badge badge-' + rating.toLowerCase().replace(/\s+/g, '-');
     const time = move.seconds != null ? `${fmt1(move.seconds)}s` : '—';
     const best = move.engine?.bestMove || '—';
     const loss = move.engine?.cpLoss != null ? Math.round(move.engine.cpLoss) : '—';
@@ -1055,24 +1475,22 @@ function renderMoveTable(game){
       <td>${time}</td>
       <td>${best}</td>
       <td>${loss}</td>
-      <td><span class="${badgeClass}">${rating}</span></td>
+      <td><span class="${cls}">${rating}</span></td>
     `;
     tr.addEventListener('click', () => selectPly(move.ply));
     tbody.appendChild(tr);
   }
 }
-
 function selectPly(ply){
   const game = state.games[state.currentReviewGame];
   const move = game.moves.find(m => m.ply === ply);
   if (!move) return;
   state.currentReviewPly = ply;
-  renderBoard(move.fenAfter, { from: move.from, to: move.to }, game.playerColor);
+  renderBoard(move.fenAfter, { from:move.from, to:move.to }, game.playerColor);
   $$('#reviewMoves tr').forEach(tr => {
     tr.classList.toggle('selected', Number(tr.dataset.ply) === ply);
   });
 }
-
 function renderBoard(fen, lastMove, orientation){
   const chess = new Chess(fen);
   const board = chess.board();
@@ -1082,19 +1500,19 @@ function renderBoard(fen, lastMove, orientation){
   const ranks = ['8','7','6','5','4','3','2','1'];
   for (let r = 0; r < 8; r++){
     for (let c = 0; c < 8; c++){
-      const boardRow = orientation === 'b' ? board[7 - r] : board[r];
-      const boardCol = orientation === 'b' ? 7 - c : c;
-      const piece = boardRow[boardCol];
+      const row = orientation === 'b' ? board[7 - r] : board[r];
+      const col = orientation === 'b' ? 7 - c : c;
+      const piece = row[col];
       const square = files[c] + ranks[r];
       const sq = document.createElement('div');
       sq.className = `square ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
       sq.dataset.square = square;
       if (lastMove && (square === lastMove.from || square === lastMove.to)) sq.classList.add('highlight');
       if (piece){
-        const span = document.createElement('span');
-        span.className = `piece ${piece.color}`;
-        span.textContent = PIECES[piece.color][piece.type];
-        sq.appendChild(span);
+        const s = document.createElement('span');
+        s.className = `piece ${piece.color}`;
+        s.textContent = PIECES[piece.color][piece.type];
+        sq.appendChild(s);
       }
       container.appendChild(sq);
     }
@@ -1102,7 +1520,7 @@ function renderBoard(fen, lastMove, orientation){
 }
 
 /* ============================================================
-   SECTION 9 — UI WIRING
+   UI
    ============================================================ */
 const ui = {
   reset(){
@@ -1112,9 +1530,15 @@ const ui = {
     $('#reviewMoves tbody').innerHTML = '';
     $('#reviewBoard').innerHTML = '';
     $('#reviewSummary').innerHTML = '';
+    $('#tcBreakdown').innerHTML = '';
+    $('#suspiciousPatterns').innerHTML = '';
     if (state.chart){ state.chart.destroy(); state.chart = null; }
+    state.patternsCharts.forEach(c => c.destroy());
+    state.patternsCharts = [];
   },
-  render(){ renderDashboard(state.stats, state.risk); },
+  render(){
+    renderDashboard(state.stats, state.risk, state.patterns);
+  },
 };
 
 async function startAnalysis(){
@@ -1126,37 +1550,37 @@ async function startAnalysis(){
 }
 
 $('#analyzeBtn').addEventListener('click', startAnalysis);
-$('#usernameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') startAnalysis(); });
-$$('.sample').forEach(btn => {
-  btn.addEventListener('click', () => {
-    $('#usernameInput').value = btn.dataset.user;
-    startAnalysis();
-  });
-});
+$('#usernameInput').addEventListener('keydown', e => { if (e.key === 'Enter') startAnalysis(); });
+
+$$('.sample').forEach(btn => btn.addEventListener('click', () => {
+  $('#usernameInput').value = btn.dataset.user;
+  startAnalysis();
+}));
+
 $('#cancelBtn').addEventListener('click', () => {
   if (!state.analyzing) return;
   state.cancelled = true;
-  if (state.engine){ state.engine.terminate(); state.engine = null; }
+  if (state.pool){ state.pool.terminateAll(); state.pool = null; }
   showProgress(false);
   $('#analyzeBtn').disabled = false;
   toast('Analysis cancelled.');
 });
-$$('.tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    $$('.tab').forEach(t => t.classList.remove('active'));
-    $$('.panel').forEach(p => p.classList.remove('active'));
-    tab.classList.add('active');
-    const target = tab.dataset.tab === 'report' ? 'panel-report' : 'panel-review';
-    $('#' + target).classList.add('active');
-    if (tab.dataset.tab === 'review' && state.games.length) renderReview(state.currentReviewGame);
-  });
-});
-$('#reviewGameSelect').addEventListener('change', (e) => {
+
+$$('.tab').forEach(tab => tab.addEventListener('click', () => {
+  $$('.tab').forEach(t => t.classList.remove('active'));
+  $$('.panel').forEach(p => p.classList.remove('active'));
+  tab.classList.add('active');
+  const target = 'panel-' + tab.dataset.tab;
+  $('#' + target).classList.add('active');
+  if (tab.dataset.tab === 'review' && state.games.length) renderReview(state.currentReviewGame);
+}));
+
+$('#reviewGameSelect').addEventListener('change', e => {
   renderReview(Number(e.target.value));
 });
 
 console.info('%cAnomalyScope ready', 'color:#38bdf8;font-weight:700;font-size:13px');
-console.info('Stockfish 19 lite-single · direct worker · depth 12 · MultiPV 5');
+console.info(`Parallel pool: ${POOL_SIZE} workers · depth ${DEPTH_MAIN_DEFAULT} · MultiPV ${MULTIPV}`);
 </script>
 </body>
 </html>
